@@ -68,7 +68,7 @@
         </div>
         <div class="study-controls">
           <div><label for="study-select">Recorded study</label>
-            <select id="study-select"><option value="v0.3-pilot1">v0.3 transfer pilot · latest</option><option value="v0.2">v0.2 · preserved study</option></select>
+            <select id="study-select"><option value="v0.3-pilot1">v0.3 transfer pilot · traces</option><option value="v0.2">v0.2 · preserved study</option></select>
           </div>
           <div id="comparison-split-control"><label for="comparison-split">Compare a sample</label>
             <select id="comparison-split"><option value="test">Primary test</option><option value="validation">Validation</option><option value="external">Source-derived tasks</option></select>
@@ -79,6 +79,10 @@
           <div><p class="eyebrow">A quick look at the system</p><p id="walkthrough-description">Follow a real repair, then inspect a case where verification missed a failure.</p></div>
           <div class="walkthrough-actions"><button type="button" id="walkthrough-repair" class="primary-action">Inspect a real repair <span aria-hidden="true">→</span></button><button type="button" id="walkthrough-miss" class="quiet-action">See a verification miss</button></div>
         </div>
+        <p class="notice">Later study · September 25, 2026:
+          <a href="https://github.com/stelioszach03/forgerl/blob/main/artifacts/forgebench/exposed-replication-v1/RESULTS.md">Four-seed replication &amp; VERIFY ablation — 1,296 attempts ↗</a>.
+          This report revisits the exposed catalog; the explorer below shows the separate transfer pilot or v0.2 study.
+        </p>
         <div class="notice error" id="load-error" role="alert" hidden></div>
         <dl class="study-strip" aria-label="Study overview">
           <div>
