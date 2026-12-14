@@ -78,6 +78,10 @@ The [frozen follow-up](docs/forgebench/EXPOSED_REPLICATION_PROTOCOL.md) ran all 
 
 [Success-versus-cost figure](artifacts/forgebench/exposed-replication-v1/analysis/success-vs-cost.png) · [derived policy data](artifacts/forgebench/exposed-replication-v1/analysis/policy-summary.csv) · [offline analysis code](scripts/analyze_exposed_replication.py). Complete event trajectories remain private pending a separate release review; the published tables contain no prompts or patches.
 
+### Does a learned selector justify its cost?
+
+A [whole-family holdout study](artifacts/forgebench/policy-holdout-v1) used original source and problem features to select among six policies. At a predicted $0.000150 per episode, it solved 121/144 at $0.021233. A training-fold fixed policy solved 120/144 at $0.019612. The hand-written router alone matched the learned selector at lower cost. All tasks were previously exposed.
+
 ### Can earlier failures guide code review?
 
 The [offline verification review](artifacts/forgebench/verification-review-v1) reconstructs 428 final public passes with known grades among 432 primary VERIFY-on attempts. Of these, 58 failed hidden tests. A rule based on earlier misses on related task variants would have flagged all 58 along with 155 passing candidates. This is a retrospective workload estimate on familiar tasks. The study did not test whether reviewers would repair those failures.

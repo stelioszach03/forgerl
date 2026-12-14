@@ -1,0 +1,286 @@
+{
+  "input_sha256": {
+    "freeze.json": "b3510f5b28dd7c6890b1e4121cf55c7c162069c8283f46bf6479b4fb5e6d04fa",
+    "cells.csv": "0305bdb0ba66a8cfaf1c48347ea7d260643e59b0423c2702735a537286c2858a",
+    "tasks.json": "7f1c65bd2b0b9b3366ccdccb12e5c08ce8eececb8bec261e62529de6ade69bf6"
+  },
+  "by_budget": {
+    "100": {
+      "fixed": {
+        "solved": 121,
+        "episodes": 144,
+        "total_micro": 18751,
+        "provider_errors": 0,
+        "task_over": 10,
+        "fallback": 18,
+        "mean_micro": 130.215,
+        "arms": {
+          "static_router": 15,
+          "escalate_on_failure": 3
+        }
+      },
+      "ridge": {
+        "solved": 121,
+        "episodes": 144,
+        "total_micro": 24591,
+        "provider_errors": 0,
+        "task_over": 15,
+        "fallback": 15,
+        "mean_micro": 170.771,
+        "arms": {
+          "static_router": 12,
+          "adaptive": 3,
+          "strong_only": 3
+        }
+      }
+    },
+    "150": {
+      "fixed": {
+        "solved": 120,
+        "episodes": 144,
+        "total_micro": 19612,
+        "provider_errors": 1,
+        "task_over": 3,
+        "fallback": 0,
+        "mean_micro": 136.194,
+        "arms": {
+          "static_router": 12,
+          "cheap_only": 6
+        }
+      },
+      "ridge": {
+        "solved": 121,
+        "episodes": 144,
+        "total_micro": 21233,
+        "provider_errors": 0,
+        "task_over": 4,
+        "fallback": 2,
+        "mean_micro": 147.451,
+        "arms": {
+          "static_router": 12,
+          "cheap_only": 3,
+          "strong_only": 3
+        }
+      }
+    },
+    "200": {
+      "fixed": {
+        "solved": 120,
+        "episodes": 144,
+        "total_micro": 31637,
+        "provider_errors": 1,
+        "task_over": 7,
+        "fallback": 0,
+        "mean_micro": 219.701,
+        "arms": {
+          "static_router": 3,
+          "supervised_cost": 6,
+          "cheap_only": 6,
+          "strong_only": 3
+        }
+      },
+      "ridge": {
+        "solved": 118,
+        "episodes": 144,
+        "total_micro": 30615,
+        "provider_errors": 3,
+        "task_over": 8,
+        "fallback": 0,
+        "mean_micro": 212.604,
+        "arms": {
+          "static_router": 7,
+          "supervised_cost": 3,
+          "strong_only": 3,
+          "cheap_only": 3,
+          "adaptive": 2
+        }
+      }
+    },
+    "250": {
+      "fixed": {
+        "solved": 112,
+        "episodes": 144,
+        "total_micro": 23775,
+        "provider_errors": 0,
+        "task_over": 2,
+        "fallback": 0,
+        "mean_micro": 165.104,
+        "arms": {
+          "static_router": 3,
+          "strong_only": 15
+        }
+      },
+      "ridge": {
+        "solved": 112,
+        "episodes": 144,
+        "total_micro": 22862,
+        "provider_errors": 0,
+        "task_over": 2,
+        "fallback": 0,
+        "mean_micro": 158.764,
+        "arms": {
+          "static_router": 6,
+          "strong_only": 12
+        }
+      }
+    }
+  },
+  "by_family_150": {
+    "apportionment": {
+      "fixed": {
+        "solved": 5,
+        "episodes": 24,
+        "total_micro": 2986,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 124.417,
+        "arms": {
+          "static_router": 3
+        }
+      },
+      "ridge": {
+        "solved": 5,
+        "episodes": 24,
+        "total_micro": 2986,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 124.417,
+        "arms": {
+          "static_router": 3
+        }
+      }
+    },
+    "edit_distance": {
+      "fixed": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 6469,
+        "provider_errors": 0,
+        "task_over": 2,
+        "fallback": 0,
+        "mean_micro": 269.542,
+        "arms": {
+          "cheap_only": 3
+        }
+      },
+      "ridge": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 6469,
+        "provider_errors": 0,
+        "task_over": 2,
+        "fallback": 0,
+        "mean_micro": 269.542,
+        "arms": {
+          "cheap_only": 3
+        }
+      }
+    },
+    "expression_engine": {
+      "fixed": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 1913,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 79.708,
+        "arms": {
+          "static_router": 3
+        }
+      },
+      "ridge": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 1913,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 79.708,
+        "arms": {
+          "static_router": 3
+        }
+      }
+    },
+    "graph_dependencies": {
+      "fixed": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 2081,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 86.708,
+        "arms": {
+          "static_router": 3
+        }
+      },
+      "ridge": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 4727,
+        "provider_errors": 0,
+        "task_over": 2,
+        "fallback": 0,
+        "mean_micro": 196.958,
+        "arms": {
+          "strong_only": 3
+        }
+      }
+    },
+    "interpolation": {
+      "fixed": {
+        "solved": 19,
+        "episodes": 24,
+        "total_micro": 3687,
+        "provider_errors": 1,
+        "task_over": 1,
+        "fallback": 0,
+        "mean_micro": 153.625,
+        "arms": {
+          "cheap_only": 3
+        }
+      },
+      "ridge": {
+        "solved": 20,
+        "episodes": 24,
+        "total_micro": 2662,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 110.917,
+        "arms": {
+          "static_router": 3
+        }
+      }
+    },
+    "tabular_join": {
+      "fixed": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 2476,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 0,
+        "mean_micro": 103.167,
+        "arms": {
+          "static_router": 3
+        }
+      },
+      "ridge": {
+        "solved": 24,
+        "episodes": 24,
+        "total_micro": 2476,
+        "provider_errors": 0,
+        "task_over": 0,
+        "fallback": 2,
+        "mean_micro": 103.167,
+        "arms": {
+          "static_router": 3
+        }
+      }
+    }
+  }
+}
