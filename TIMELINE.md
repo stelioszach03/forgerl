@@ -13,6 +13,7 @@ Comparing coding agents on small repair tasks with reproducible test outcomes.
 | Sep 23, 2026 | 162-episode v0.3 pilot evidence | [`8533424`](https://github.com/stelioszach03/forgerl/commit/85334246af339ce9d170a80546beb5ccbf4bc858) |
 | Sep 25, 2026 | Exposed-catalog replication and VERIFY ablation | [`a121b3a`](https://github.com/stelioszach03/forgerl/commit/a121b3a37d6c023f5eacb8dda9251821dd12aa8a) |
 | Oct 9, 2026 | Follow-up link and test dependency update | [`9192371`](https://github.com/stelioszach03/forgerl/commit/91923711cc91018b1cc32febde2c9389a2760bce) |
+| Dec 14, 2026 | Three-model repair study, paired grading and interactive policy replay | [`f586914`](https://github.com/stelioszach03/forgerl/commit/f586914f28a034b8ba7f69fa62184872f4dec105) |
 
 ## Published versions
 
