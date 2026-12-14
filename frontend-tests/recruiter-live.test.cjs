@@ -41,3 +41,24 @@ test("failed admission never automatically retries a possibly accepted POST",asy
   const {dom,d,calls}=page(route=>route.endsWith("/state")?reply({available:true}):route.endsWith("/session")?reply({csrf:"fixture"}):reply({detail:{message:"Connection paused."}},503));
   try{await settle();d.getElementById("live-start").click();await settle();assert.equal(calls.filter(c=>c.url.endsWith("/runs")).length,1);assert.equal(d.getElementById("live-start").disabled,true);assert.match(d.getElementById("live-progress").textContent,/Connection paused/);}finally{dom.window.close();}
 });
+
+test("a separate pilot patch is linked directly from the trial under either study", async () => {
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname,
+    "../artifacts/forgebench/v0.3-pilot1/explorer/benchmark.json"), "utf8"));
+  for (const version of ["v0.2", "v0.3-pilot1"]) {
+    const {dom, d, calls} = page(() => reply({available: true}));
+    try {
+      await settle();
+      d.getElementById("study-select").value = version;
+      const link = d.getElementById("live-recorded");
+      assert.equal(link.tagName, "A");
+      const url = new URL(link.href);
+      assert.equal(url.searchParams.get("version"), "v0.3-pilot1");
+      assert.equal(url.searchParams.get("run"), fixture.walkthroughs.repair.run_id);
+      assert.equal(url.searchParams.get("task"), fixture.walkthroughs.repair.task_id);
+      assert.equal(url.searchParams.get("tab"), "patch");
+      assert.equal(url.hash, "#recorded-run");
+      assert.deepEqual(calls.map(c => c.options.method), ["GET"]);
+    } finally { dom.window.close(); }
+  }
+});

@@ -1,0 +1,164 @@
+/* A paired recording has two independent outcomes and two aligned source files. */
+#compare-runs {
+  --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --pair-split: minmax(370px, 0.79fr) minmax(0, 1.45fr);
+  --pair-a: var(--warning);
+  --pair-b: var(--accent);
+}
+#compare-runs .pair-layout { gap:clamp(20px, 2vw, 30px) }
+#compare-runs .pair-pickers { gap:10px 16px }
+#compare-runs .pair-pickers label { font-weight:500 }
+#compare-runs .pair-pickers label:nth-child(2) { color:var(--pair-a) }
+#compare-runs .pair-pickers label:nth-child(3) { color:var(--pair-b) }
+#compare-runs select { overflow:hidden; min-width:0; max-width:100%; text-overflow:ellipsis }
+#compare-runs .pair-status { margin:16px 0; line-height:1.5 }
+#compare-runs .pair-scores { display:none }
+#compare-runs .pair-scores .ok { color:var(--accent) }
+#compare-runs .pair-scores .miss { color:var(--warning) }
+#compare-runs .pair-table { font-size:14px }
+#compare-runs .pair-table th { vertical-align:middle }
+#compare-runs .pair-table td { vertical-align:top }
+#compare-runs .pair-table td:first-of-type { padding-right:10px }
+#compare-runs .pair-table tbody tr:nth-child(2) td,
+#compare-runs .pair-table tbody tr:nth-child(3) td,
+#compare-runs .pair-table tbody tr:nth-child(4) td {
+  font-family:var(--mono);
+  font-size:13px;
+}
+#compare-runs .pair-table a { gap:3px; font-weight:550; white-space:nowrap }
+#compare-runs .pair-note { line-height:1.5; font-size:13px }
+#compare-runs .code-review {
+  background:var(--code);
+  border:1px solid var(--line);
+  border-radius:7px;
+  min-width:0;
+}
+#compare-runs .code-actions {
+  padding:9px 12px;
+  margin:0;
+  align-items:center;
+  gap:12px;
+}
+#compare-runs .code-actions .file-picker {
+  display:flex;
+  min-width:0;
+  align-items:center;
+  gap:12px;
+  max-width:340px;
+}
+#compare-runs .code-actions label { flex:none }
+#compare-runs #pair-file {
+  margin:0;
+  width:auto;
+  flex:auto;
+  font-family:var(--mono);
+  font-size:13px;
+  height:38px;
+  min-height:38px;
+}
+#compare-runs .context-switch input {
+  width:16px;
+  height:16px;
+  flex:none;
+  min-height:16px;
+}
+#pair-code-title { padding:0; border-block:1px solid var(--line) }
+#pair-code-title span {
+  display:flex;
+  align-items:center;
+  padding:9px 12px;
+  gap:12px;
+  min-width:0;
+  font-size:13px;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+#pair-code-title b { font:600 13px var(--mono) }
+#pair-code-title span:first-child { border-right:1px solid var(--line) }
+#pair-code-title span:first-child b { color:var(--pair-a) }
+#pair-code-title span:last-child b { color:var(--pair-b) }
+#compare-runs #pair-code {
+  max-height:clamp(275px, 38vh, 420px);
+  border:0;
+  border-radius:0 0 7px 7px;
+  scrollbar-gutter:stable;
+  scroll-behavior:auto;
+}
+#pair-code .line-pair > div {
+  grid-template-columns:35px minmax(0,1fr);
+  padding:5px 9px;
+  gap:4px 5px;
+  font:13px/1.55 var(--mono);
+}
+#pair-code .line-pair span { font-size:11px }
+#pair-code .line-pair code { white-space:pre-wrap; overflow-wrap:anywhere }
+#pair-code .side-a { --ink:var(--pair-a); --tint:#483d28 }
+#pair-code .side-b { --ink:var(--pair-b); --tint:#16443d }
+#pair-code .line-pair mark {
+  font:inherit;
+  color:var(--ink);
+  background-color:var(--tint);
+  border-radius:2px;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+#pair-code .key-change {
+  box-shadow:none;
+  background:var(--code);
+  border-bottom:1px solid var(--line);
+}
+#pair-code .key-change > div { grid-template-rows:1fr auto; padding-block:11px; box-shadow:inset 2px 0 var(--ink) }
+#pair-code .key-change code { color:var(--text); font-weight:450 }
+#pair-code .key-change mark { font-weight:650 }
+#pair-code .key-change small {
+  grid-column:2;
+  margin-top:5px;
+  color:var(--text);
+  font:500 13px/1.5 var(--sans);
+}
+#pair-code .key-change small code { font:500 12px/1.5 var(--mono); color:var(--ink) }
+#pair-code .empty-copy { padding:14px; margin:0; font-size:14px }
+#compare-runs #pair-change {
+  margin:0;
+  padding:12px 14px;
+  border-top:1px solid var(--line);
+}
+#pair-change code { color:var(--text); font:13px var(--mono) }
+@media(max-width:1130px) {
+  #pair-code .line-pair > div { grid-template-columns:30px minmax(0,1fr); font-size:12px; padding-inline:7px }
+  #compare-runs .code-actions .file-picker label { position:absolute; clip-path:inset(100%); width:1px; height:1px; overflow:hidden }
+}
+@media(max-width:940px) {
+  #compare-runs .pair-layout { grid-template-columns:minmax(0,1fr); gap:20px }
+  #compare-runs .code-review { order:-1 }
+  #compare-runs .pair-status { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1px 18px }
+  #compare-runs .pair-scores { display:inline-flex; gap:15px; color:var(--muted); align-items:baseline }
+  #compare-runs .pair-scores a {
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font:600 13px var(--mono);
+    min-height:40px;
+    white-space:nowrap;
+  }
+  #compare-runs .pair-scores a:hover { text-decoration:underline; text-underline-offset:3px }
+  #compare-runs .pair-table { font-size:14px }
+}
+@media(max-width:620px) {
+  #compare-runs .pair-pickers { gap:8px 10px; margin-top:7px }
+  #compare-runs .pair-status { font-size:14px; margin:11px 0 6px }
+  #compare-runs .pair-scores { font-size:13px; gap:12px; flex-wrap:wrap }
+  #compare-runs .code-actions { flex-wrap:nowrap; padding:7px 9px; gap:10px }
+  #compare-runs .code-actions .file-picker { flex:1; max-width:none }
+  #compare-runs #pair-file { height:44px; min-height:44px; font-family:var(--sans); font-size:16px; width:100% }
+  #compare-runs .code-actions .context-switch { flex:0 0 119px; gap:7px; font-size:12px; line-height:1.35 }
+  #compare-runs #pair-code { max-height:clamp(234px,32vh,338px); scrollbar-gutter:auto }
+  #compare-runs #pair-code.focused-diff { max-height:clamp(192px,24vh,260px) }
+  #pair-code-title span { gap:7px; font-size:12px; padding:7px 9px }
+  #pair-code .line-pair > div { grid-template-columns:32px minmax(0,1fr); font-size:12px; padding:7px 9px }
+  #pair-code .key-change > div { padding:8px 9px }
+  #pair-code .key-change small { margin:0 }
+  #compare-runs #pair-change { font-size:13px; padding:10px }
+  #compare-runs .pair-table { font-size:13px }
+  #compare-runs .pair-table td:first-of-type { padding-right:5px }
+}

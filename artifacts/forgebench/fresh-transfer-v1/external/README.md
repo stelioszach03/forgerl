@@ -32,4 +32,3 @@ curl -fsSL https://codeload.github.com/jkoppel/QuixBugs/zip/4257f44b0ff1181dedae
 ```
 
 ZIP SHA-256 is `0926648bc8bb4a027428785c5fbb8e36acae4555e4beec181934859d53298c62`. Hosting providers can repackage a source archive, so a changed archive digest requires checking the per-file hashes before updating any pin.
-

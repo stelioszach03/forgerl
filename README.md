@@ -1,10 +1,22 @@
 # ForgeRL
 
-Inspect patches, test outcomes and routing decisions across 162 coding-agent episodes on 27 tasks. A separate follow-up recorded 1,296 attempts on the same tasks.
+[**Explore ForgeRL**](https://stelioszach.com/demos/forgerl/) · [New repair study](artifacts/forgebench/fresh-transfer-v1/) · [Inspect a successful revision](https://stelioszach.com/demos/forgerl/?model=14B&repair=raster-collapse#transfer-case) · [Reproduce the counts](artifacts/forgebench/fresh-transfer-v1/ANALYSIS.md)
+
+When should a coding agent keep its first patch, try again or ask a larger model? ForgeRL records the code, tests and decisions behind each answer.
+
+## December 2026 · Does a second attempt help?
+
+We recorded **192 answers** across three model sizes, 24 newly authored tasks and eight separate public exercises. On the 24 new tasks, 14B improved from 18 to 19 solves with six retries. Always replacing the first answer broke a correct solution for each smaller model. The learned action selector solved 17 tasks and simple escalation solved 19.
+
+A separate test author prepared 216 additional cases without seeing the candidate answers. All 71 initially successful primary submissions passed those additional checks. No claim extends to unrestricted work in large codebases.
+
+## ForgeBench · Routing policies and repair traces
+
+The earlier pilot covers 162 episodes across 27 tasks. Its follow-up recorded 1,296 attempts on the same catalog. The dashboard keeps these studies separate from the new repair tasks.
 
 [Project timeline](TIMELINE.md) · [Portfolio](https://stelioszach.com/projects/#forgerl)
 
-[Evidence dashboard](https://stelioszach.com/demos/forgerl/) · [ForgeBench protocol](docs/forgebench/PROTOCOL.md) · [Task catalog](docs/forgebench/CATALOG.md) · [Operations](docs/forgebench/OPERATIONS.md) · [v0.1 pilot](docs/PILOT_FINDINGS.md)
+[Policy dashboard](https://stelioszach.com/demos/forgerl/#studies) · [ForgeBench protocol](docs/forgebench/PROTOCOL.md) · [Task catalog](docs/forgebench/CATALOG.md) · [Operations](docs/forgebench/OPERATIONS.md) · [v0.1 pilot](docs/PILOT_FINDINGS.md)
 
 [Compare two repairs on one task](https://stelioszach.com/demos/forgerl/?version=v0.3-pilot1&task=edit_distance-repair-2&run=bf3d0fe898ac434ebc3e988b3d88986d&compare=272a9d1f1a6240bdba5399a7a3fca08b&file=service.py#compare-runs) · [Explore the VERIFY follow-up](https://stelioszach.com/demos/forgerl/#verification-study)
 
@@ -12,7 +24,7 @@ Both recordings pass the original and supplemental public tests. One passes five
 
 | Research status | Evidence |
 | --- | --- |
-| Last completed benchmark | September 25, 2026 · [exposed-catalog replication / VERIFY ablation](artifacts/forgebench/exposed-replication-v1/RESULTS.md) |
+| Policy replication | September 25, 2026 · [exposed-catalog replication / VERIFY ablation](artifacts/forgebench/exposed-replication-v1/RESULTS.md) |
 | Native explorer catalogs | v0.3 transfer pilot · 27 tasks / 9 families; separately preserved v0.2 · 50 scenarios / 10 families |
 | Latest pilot evaluation | Complete · 162/162 episodes, 24 new authored tasks + 3 licensed source-derived tasks, six policies |
 | Latest replication | 1,296/1,296 attempted, four provider failures retained; all 27 tasks were previously exposed |

@@ -224,11 +224,11 @@
   }
 
   function writeRunAddress() {
-    if (state.run) history.replaceState({}, "", runAddress($("run-select").value));
+    if (state.run) history.replaceState(history.state, "", runAddress($("run-select").value));
   }
 
   const studies = window.ForgeStudy?.({
-    state, base, request, node, policyName, stateOf, ratio, duration, money, validId, list, goTo,
+    state, base, request, node, policyName, stateOf, ratio, duration, money, validId, list, goTo, inspectPairRun,
   });
 
   function status(id, label, className = "") {
@@ -966,7 +966,7 @@
     status("run-status", "Loading artifact");
     $("retry-run").hidden=true;
     try {
-      const run = await request(`/runs/${encodeURIComponent(id)}`);
+      const run = studies?.cachedRun?.(id) ?? await request(`/runs/${encodeURIComponent(id)}`);
       if (number !== state.runRequest || taskId !== state.task?.id) return;
       if ((run.id && run.id !== id) || (run.task_id && run.task_id !== taskId))
         throw new Error("The stored run does not match this task.");
@@ -1353,6 +1353,7 @@
   function selectPanel(name, focus = false) {
     state.panel = toPanel(name);
     name = state.panel;
+    if (focus) reveal("recorded-run");
     if (name!=="trajectory") stopReplay();
     for (const tab of document.querySelectorAll(".inspector-tabs [role=tab]")) {
       const selected = tab.dataset.panel === name;
@@ -1407,13 +1408,34 @@
     setText("replay-status", "All recorded events shown. No model request.");
     $("replay-next").disabled = false;
   });
+  function reveal(target) {
+    document.dispatchEvent(new CustomEvent("forge:reveal", { detail: { target } }));
+  }
+
+  async function inspectPairRun(run, panel, current) {
+    if (state.run?.id !== run.id) {
+      if (state.task?.id === run.task_id && !$("run-select").disabled) {
+        $("run-select").value = run.id;
+        await selectRun(run.id, true);
+      } else {
+        await selectTask(run.task_id, run.id, true);
+      }
+    }
+    if (!current() || state.task?.id !== run.task_id) return;
+    if ($("run-select").disabled) return goTo("task-title");
+    if ($("run-select").value !== run.id) return;
+    selectPanel(panel);
+    goTo("recorded-run", "run-title");
+  }
+
   function goTo(id,focus=id) {
+    reveal(id);
     $(id).scrollIntoView?.({behavior:"instant",block:"start"});
     $(focus).focus({preventScroll:true});
   }
   $("clear-filters").addEventListener("click",()=>{
     for (const id of ["task-search","category-filter","split-filter"]) $(id).value="";
-    renderTaskList(); $("task-search").focus();
+    renderTaskList(); reveal("explorer"); $("task-search").focus();
   });
   $("inspect-selected").addEventListener("click",()=>{
     writeRunAddress();
@@ -1503,6 +1525,49 @@
       }
     });
   });
+  function recordingTab(params) {
+    const run = params.get("run");
+    const examples = state.benchmark?.walkthroughs;
+    if (params.has("tab")) return toPanel(params.get("tab"));
+    if (run && run === examples?.verification_miss?.run_id) return "tests";
+    if (run && run === examples?.repair?.run_id) return "patch";
+    return "trajectory";
+  }
+
+  function showSection(target) {
+    reveal(target);
+    // In the workspace the catalog selector precedes the explorer heading.
+    // Scrolling to the heading would put that control under the sticky bar.
+    if (document.body.dataset.desk) window.scrollTo({top:0, behavior:"instant"});
+    else $(target).scrollIntoView?.({behavior:"instant",block:"start"});
+  }
+
+  // Restore the requested study and recording, even if an intervening visit
+  // replaced the active catalog or cleared the comparison. Wait for browser
+  // scroll restoration before focusing the requested panel.
+  window.addEventListener("popstate", () => {
+    const page = new URL(location.href);
+    requestAnimationFrame(() => {
+      if (location.href !== page.href) return;
+      const params = page.searchParams;
+      const version = resolveVersion(params);
+      if (version !== state.version) return init(version);
+      if (page.hash === "#compare-runs" && studies) {
+        if (!state.benchmark) return init(version);
+        studies.restore(page);
+      } else if (page.hash === "#recorded-run") {
+        const row = [...list(state.benchmark?.runs), ...list(state.benchmark?.training_runs)]
+          .find(r => r.id === params.get("run"));
+        if (!row || (params.has("task") && row.task_id !== params.get("task"))) return init(version);
+        inspectPairRun(row, recordingTab(params), () => location.href === page.href);
+      } else if (page.hash === "#task-title" || page.hash === "#explorer") {
+        if (params.has("task") && params.get("task") !== state.task?.id) return init(version);
+        if (page.hash === "#task-title") goTo("task-title");
+        else showSection("explorer");
+      }
+    });
+  });
+
   async function init(version = state.version) {
     const generation = ++state.loadRequest;
     const initial = new URL(window.location.href);
@@ -1521,6 +1586,7 @@
     document.querySelector(".task-detail").hidden=true;
     clearRun("Loading this study’s recorded evidence…");
     $("study-select").value = version; $("comparison-split").value = "test";
+    document.dispatchEvent(new CustomEvent("forge:version"));
     $("task-search").value = ""; $("category-filter").value = "";
     $("split-filter").replaceChildren(new Option("All splits", ""), ...(
       version === "v0.3-pilot1" ? [["test", "Primary test"], ["validation", "Validation"], ["external", "Source-derived"]] : [["train", "Training"], ["validation", "Validation"], ["test", "Held-out test"]]
@@ -1543,14 +1609,13 @@
       studies?.catalogReady();
       await populateCatalog(results[1].value.tasks);
       if (generation !== state.loadRequest || expectedTask !== state.taskRequest) return;
+      if (window.location.hash !== initial.hash) return;
       // The task and recording panel are hidden during boot. Restore anchors only
       // after the final content exists, not at the browser's initial hash jump.
       const params = initial.searchParams;
       const run = params.get("run");
       const direct = initial.hash === "#recorded-run" || (!initial.hash && run);
-      const tab = params.get("tab") || (run && run===state.benchmark?.walkthroughs?.verification_miss?.run_id
-        ? "tests" : run && run===state.benchmark?.walkthroughs?.repair?.run_id ? "patch" : "trajectory");
-      selectPanel(tab);
+      selectPanel(recordingTab(params));
       if (initial.hash === "#compare-runs" && studies) {
         studies.restore(initial);
       } else if (direct && !$("recorded-run").hidden) {
@@ -1562,7 +1627,7 @@
       } else if (initial.hash === "#task-title" && state.task) {
         goTo("task-title");
       } else if (["#explorer","#protocol","#verification-study"].includes(initial.hash)) {
-        $(initial.hash.slice(1)).scrollIntoView?.({behavior:"instant",block:"start"});
+        showSection(initial.hash.slice(1));
       }
     } else {
       setText(

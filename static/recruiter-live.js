@@ -88,11 +88,14 @@
     }
   });
   $("live-refresh").addEventListener("click",()=>{observingSince=Date.now();poll();});
-  $("live-recorded").addEventListener("click",()=>{
-    const recorded=$("walkthrough-repair");
-    if(recorded && !$("walkthrough-entry").hidden) recorded.click();
-    else window.location.href=new URL("?version=v0.3-pilot1#explorer",base).href;
-  });
+  // A recorded example is a separate destination. Preserve the trial's
+  // history entry and use the same frozen pilot repair from either catalog.
+  const control=$("live-recorded");
+  const recorded=node("a",control.textContent);
+  recorded.id=control.id;
+  recorded.className=control.className;
+  recorded.href=new URL("?version=v0.3-pilot1&task=tabular_join-repair-3&run=85191dbfa28b4137971ba2ab04971634&tab=patch#recorded-run",base).href;
+  control.replaceWith(recorded);
   window.addEventListener("pagehide",stopPolling);
   try {const prior=sessionStorage.getItem("forgerl-curated-run");if(/^[a-f0-9]{32}$/.test(prior || ""))liveId=prior;} catch {}
   availability().then(()=>{if(liveId && !$("live-trial").hidden){observingSince=Date.now();poll();}});

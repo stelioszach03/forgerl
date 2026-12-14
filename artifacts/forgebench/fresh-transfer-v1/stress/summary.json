@@ -1,0 +1,44 @@
+{
+  "1.5B": {
+    "first": {
+      "confirmed": 4,
+      "lost": [],
+      "n": 24,
+      "solved": 4
+    },
+    "review": {
+      "confirmed": 3,
+      "lost": [],
+      "n": 24,
+      "solved": 3
+    }
+  },
+  "14B": {
+    "first": {
+      "confirmed": 18,
+      "lost": [],
+      "n": 24,
+      "solved": 18
+    },
+    "review": {
+      "confirmed": 19,
+      "lost": [],
+      "n": 24,
+      "solved": 19
+    }
+  },
+  "7B": {
+    "first": {
+      "confirmed": 14,
+      "lost": [],
+      "n": 24,
+      "solved": 14
+    },
+    "review": {
+      "confirmed": 13,
+      "lost": [],
+      "n": 24,
+      "solved": 13
+    }
+  }
+}

@@ -247,3 +247,42 @@ test("line alignment handles gaps, deletions, changed guard clauses and large fi
   assert.equal(g.at(-1).b.number, 1);
   assert.equal(alignLines("x\n".repeat(3000), "z").length, 3000);
 });
+
+test("history restores a discarded comparison and the requested recording tab", async (t) => {
+  const { $, d, w, change, url } = await page(t, pair + "&file=service.py#compare-runs");
+  const revisit = async (target) => {
+    w.history.replaceState({}, "", target);
+    w.dispatchEvent(new w.PopStateEvent("popstate"));
+    await new Promise(resolve => w.requestAnimationFrame(resolve));
+    await settle();
+  };
+  $("pair-file").value = "normalization.py";
+  change("pair-file");
+  $("pair-context").click();
+  const saved = url().href;
+  d.querySelector(".task-option:not([aria-current=true])").click();
+  await settle();
+  assert.ok($("compare-runs").hidden);
+  await revisit(saved);
+  assert.equal($("pair-result").hidden, false);
+  assert.equal($("pair-file").value, "normalization.py");
+  assert.equal($("pair-context").checked, true);
+  assert.equal(d.activeElement.id, "pair-title");
+  await revisit(direct + "&tab=tests#recorded-run");
+  assert.equal($("run-select").value, subject.run_id);
+  assert.equal($("panel-tests").hidden, false);
+  assert.equal(d.activeElement.id, "run-title");
+});
+
+test("the workspace keeps its study picker above the explorer on history navigation", async (t) => {
+  const { d, w } = await page(t, direct + "#recorded-run");
+  const reveals = [], tops = [];
+  d.body.dataset.desk = "repairs";
+  d.addEventListener("forge:reveal", event => reveals.push(event.detail.target));
+  w.scrollTo = options => tops.push(options.top);
+  w.history.replaceState({}, "", "?version=v0.3-pilot1#explorer");
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await new Promise(resolve => w.requestAnimationFrame(resolve));
+  assert.equal(reveals.at(-1), "explorer");
+  assert.equal(tops.at(-1), 0);
+});

@@ -6,45 +6,51 @@
     <meta name="theme-color" content="#0b141c" />
     <meta
       name="description"
-      content="ForgeBench: recorded experiments in adaptive routing for coding agents. Inspect authored multi-file tasks, measured policy comparisons, patches and complete execution traces."
+      content="ForgeRL evaluates Python code repairs and compares coding agent policies. Inspect authored multi-file tasks, measured policy comparisons, patches and complete execution traces."
     />
-    <title>ForgeBench | Coding agent evaluation · Stelios Zacharioudakis</title>
+    <title>ForgeRL | Coding agent evaluation · Stelios Zacharioudakis</title>
     <link rel="canonical" href="https://forge.stelioszach.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://forge.stelioszach.com/" />
-    <meta property="og:title" content="ForgeBench | Coding agent evaluation" />
-    <meta property="og:description" content="Inspect 162 recorded v0.3 pilot episodes, six routing policies, patches and test outcomes. A separate, capped live trial runs one published repair task." />
+    <meta property="og:title" content="ForgeRL | Coding agent evaluation" />
+    <meta property="og:description" content="Compare 192 new repair attempts, inspect 162 recorded pilot episodes or try a separate, capped live trial." />
     <meta property="og:image" content="https://forge.stelioszach.com/assets/personal-logo.png" />
     <meta property="og:image:width" content="256" />
     <meta property="og:image:height" content="256" />
     <meta property="og:image:alt" content="Stelios Zacharioudakis SZ logo" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ForgeBench | Coding agent evaluation" />
-    <meta name="twitter:description" content="162 recorded pilot episodes and six routing policies, with inspectable failures and a separate capped live trial." />
+    <meta name="twitter:title" content="ForgeRL | Coding agent evaluation" />
+    <meta name="twitter:description" content="See what changes when coding models get a second attempt with public test feedback." />
     <meta name="twitter:image" content="https://forge.stelioszach.com/assets/personal-logo.png" />
     <link rel="icon" type="image/png" href="assets/personal-logo.png" />
-    <link rel="stylesheet" href="bench.css?v=review1" />
-    <script src="study-tools.js?v=review1" defer></script>
-    <script src="bench.js?v=review1" defer></script>
-    <script src="recruiter-live.js?v=1" defer></script>
+    <link rel="stylesheet" href="bench.css?v=workspace3" />
+    <link rel="stylesheet" href="workspace.css?v=workspace3" />
+    <link rel="stylesheet" href="pair-detail.css?v=workspace3" />
+    <script src="workspace.js?v=workspace3" defer></script>
+    <script src="transfer.js?v=workspace3" defer></script>
+    <script src="study-tools.js?v=workspace3" defer></script>
+    <script src="bench.js?v=workspace3" defer></script>
+    <script src="recruiter-live.js?v=workspace3" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to benchmark</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href="bench.html" aria-label="ForgeBench home"
+        <a class="brand" href="./" aria-label="ForgeRL home"
           ><img
             src="assets/personal-logo.png"
             alt="SZ"
             width="34"
             height="34"
           /><span class="brand-rule" aria-hidden="true"></span
-          ><span>Forge<span class="accent">Bench</span></span></a
+          ><span>Forge<span class="accent">RL</span></span></a
         >
         <nav aria-label="Research navigation">
-          <a href="#comparison">Results</a
-          ><a href="#explorer">Tasks &amp; traces</a
-          ><a href="#protocol">Protocol</a>
+          <a href="#comparison" data-desk="home">Overview</a>
+          <a href="#explorer" data-desk="repairs">Repairs</a>
+          <a href="#studies" data-desk="studies">Results</a>
+          <a href="#live-trial" data-desk="trial" id="trial-link">Live trial</a>
+          <a href="#protocol" data-desk="method">Methods</a>
         </nav>
         <a class="portfolio-link" href="https://stelioszach.com/"
           >Portfolio <span aria-hidden="true">↗</span></a
@@ -52,32 +58,119 @@
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <section id="comparison" aria-labelledby="page-title">
-        <div class="page-heading">
+      <noscript><p>JavaScript is needed for interactive comparisons. <a href="https://github.com/stelioszach03/forgerl/tree/main/artifacts/forgebench">Read the recorded results on GitHub.</a></p></noscript>
+      <div id="comparison">
+        <div class="page-heading intro-view">
           <div class="study-heading">
-            <h1 id="page-title" tabindex="-1">Coding agent benchmark</h1>
-            <p class="lede">Follow a repair from its first model call to the final hidden tests. Compare how two policies handled the same task.</p>
+            <h1 id="page-title" tabindex="-1">Which patch would you ship?</h1>
+            <p class="lede">Two coding agents pass the public checks. Only one passes all six hidden tests.</p>
             <div class="research-actions">
               <button type="button" id="compare-example" class="primary-action" hidden>Compare repairs <span aria-hidden="true">→</span></button>
-              <a class="jump-link" href="#verification-study">Verifier results <span aria-hidden="true">↓</span></a>
-            </div>
-            <div class="publication-status">
-              <span class="status-label" id="study-status">Loading evidence</span>
-              <p id="last-run"></p>
+              <a href="?version=v0.3-pilot1&amp;task=edit_distance-repair-2&amp;run=bf3d0fe898ac434ebc3e988b3d88986d&amp;compare=272a9d1f1a6240bdba5399a7a3fca08b&amp;file=service.py#compare-runs" class="primary-action" id="pilot-compare" hidden>Compare repairs <span aria-hidden="true">→</span></a>
             </div>
           </div>
-          <div class="walkthrough-entry" id="walkthrough-entry" hidden>
-            <div class="proof-heading"><h2>Two recorded examples</h2><span>Checks passed</span></div>
-            <table class="proof-grid">
-              <thead><tr><th scope="col">Task</th><th scope="col">Visible</th><th scope="col">Verify</th><th scope="col">Hidden</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><button type="button" id="walkthrough-repair" class="proof-button"><strong>Inspect a real repair →</strong><span id="repair-name"></span></button></th></tr>
-                <tr><th scope="row"><button type="button" id="walkthrough-miss" class="proof-button"><strong>See a verification miss →</strong><span id="miss-name"></span></button></th></tr>
-              </tbody>
-            </table>
-            <p id="walkthrough-description">Both passed the public checks. Only one passed every hidden test.</p>
-          </div>
+          <figure class="guard-preview" aria-label="Two checks for the maximum edit distance">
+            <figcaption>
+              <span><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7 5 2 10l5 5m6-10 5 5-5 5M12 2l-4 16"/></svg> service.py</span>
+              <span>Edit distance · Pilot</span>
+            </figcaption>
+            <div class="guard first">
+              <div><strong>Fitted-Q</strong><span>5/6 hidden tests</span></div>
+              <code><span aria-hidden="true">30</span> <b>if not</b> <mark>isinstance(maximum, int)</mark> <span class="condition"><b>or</b> maximum &lt; 0:</span></code>
+            </div>
+            <div class="guard second">
+              <div><strong>Supervised</strong><span>6/6 hidden tests</span></div>
+              <code><span aria-hidden="true">24</span> <b>if</b> <mark>type(maximum) is not int</mark> <span class="condition"><b>or</b> maximum &lt; 0:</span></code>
+            </div>
+          </figure>
         </div>
+        <section class="intro-view transfer" id="transfer" aria-labelledby="transfer-heading">
+          <div class="transfer-title">
+            <div>
+              <h2 id="transfer-heading" tabindex="-1">Does a second attempt help?</h2>
+              <p>Compare three model sizes before and after a second attempt with public test feedback.</p>
+            </div>
+            <a href="#transfer-method" class="subtle-link">How we tested <span aria-hidden="true">↓</span></a>
+          </div>
+          <div id="transfer-loading" role="status">Loading recorded repairs…</div>
+          <button id="retry-transfer" class="quiet-action" hidden>Retry loading results</button>
+          <div id="transfer-body" hidden>
+            <div class="transfer-controls">
+              <fieldset class="segments" id="cohort"><legend class="sr-only">Task set</legend>
+                <label><input name="cohort" type="radio" value="primary" checked /><span>24 new tasks</span></label>
+                <label><input name="cohort" type="radio" value="external"/><span>8 QuixBugs tasks</span></label>
+              </fieldset>
+              <label class="strategy-label"><span>Second attempt</span>
+                <select id="strategy"><option value="retry">Retry after a failed check</option><option value="review">Always use the revision</option></select>
+              </label>
+            </div>
+            <div class="transfer-grid">
+              <figure class="solves">
+                <figcaption>
+                  <h3>Tasks solved</h3>
+                  <div class="swatches"><span>First attempt</span><span id="after-label">With retries</span></div>
+                </figcaption>
+                <div id="model-bars" role="group" aria-label="Select a Qwen2.5-Coder model"></div>
+                <p class="axis-note">Qwen2.5-Coder Instruct · December 14, 2026</p>
+              </figure>
+              <section class="review-summary" aria-labelledby="effect-heading">
+                <h3 id="effect-heading">Change in solved tasks</h3>
+                <div id="effect-copy" aria-live="polite"></div>
+                <button class="jump-link" type="button" id="inspect-outcome">Inspect an example <span aria-hidden="true">↓</span></button>
+              </section>
+            </div>
+            <section class="transfer-case" id="transfer-case" aria-labelledby="case-heading">
+              <div class="study-bar">
+                <h2 id="case-heading" tabindex="-1">Inspect a repair</h2>
+                <div class="bar-actions"><button type="button" id="share-fresh" class="jump-link">Copy link</button></div>
+              </div>
+              <div id="fresh-link" role="status" class="link-result" hidden></div>
+              <div class="case-controls">
+                <label>Model<select id="case-model"></select></label>
+                <label>Result<select id="case-kind"><option value="all">All results</option><option value="gain">Fixed</option><option value="loss">Regressed</option><option value="failed">Still unsolved</option></select></label>
+                <label>Task<select id="case-task"></select></label>
+                <div class="stepper">
+                  <button aria-label="Previous example" id="previous-fresh" type="button">←</button>
+                  <button aria-label="Next example" id="next-fresh" type="button">→</button>
+                </div>
+              </div>
+              <p id="case-message" role="status"></p>
+              <div id="case-body">
+                <p id="case-description"></p>
+                <div class="patches" id="answers"></div>
+                <details class="inspect-raw"><summary>Starting files and public examples</summary><div id="input-artifact"></div></details>
+                <details class="inspect-raw"><summary>Hidden examples and reference answer</summary><div id="held-artifact"></div></details>
+              </div>
+            </section>
+            <section id="routing" aria-labelledby="routing-heading">
+              <h2 id="routing-heading">When should an agent ask for help?</h2>
+              <p>Start with the smallest model. Keep its answer, let it revise, or request a new answer from a larger model.</p>
+              <div id="router-summary"></div>
+              <fieldset class="rules">
+                <legend>Replay the selector with two rules</legend>
+                <p>These exploratory rules were added after the study. They use recorded answers and leave the original results unchanged.</p>
+                <label><input type="checkbox" id="rule-keep" />Keep the first answer if it passes both public checks</label>
+                <label><input type="checkbox" id="rule-send" />Ask 14B if the selector would keep a failed answer</label>
+                <output id="rule-outcome" aria-live="polite"></output>
+                <div id="rule-links"></div>
+              </fieldset>
+              <details class="inspect-raw"><summary>How decisions were learned</summary>
+                <p>Each fold withholds a whole task family. A ridge model estimates the reward of each action using the other seven families. It sees only public results and lengths from the first attempt. The reward subtracts 0.05 for an additional call. The counterfactual answers were measured in advance. Calls vary in size and computational cost.</p>
+              </details>
+            </section>
+          </div>
+          <section id="transfer-method">
+            <h2>How we tested</h2>
+            <p>A task counts as solved only when both public examples and all six hidden examples pass. Each model receives a contract and two Python files. It can replace one file. The second attempt receives public feedback, even when the first attempt passed. Use the selector to change which answer counts.</p>
+            <p>The 24 new tasks span eight families. On these tasks every answer that passed both public examples also passed the six hidden examples. This limits what we can conclude about hidden failures. The eight adapted QuixBugs exercises are public and may have appeared in training data. We report them separately. These small repairs cannot establish performance on unfamiliar production repositories.</p>
+            <p>A separate author wrote nine more checks for each new task without seeing the answers. All 71 successful submissions in the primary study also passed these additional checks. They cover the same 24 tasks.</p>
+            <div class="research-links">
+              <a href="https://github.com/stelioszach03/forgerl/tree/main/artifacts/forgebench/fresh-transfer-v1" target="_blank" rel="noopener">Protocol and run data ↗</a>
+              <a href="transfer.json" download="forgerl-transfer.json">Download results ↓</a>
+              <a href="https://github.com/stelioszach03/forgerl/blob/main/artifacts/forgebench/fresh-transfer-v1/external/LICENSES/QuixBugs.txt">QuixBugs license ↗</a>
+            </div>
+          </section>
+        </section>
         <section id="compare-runs" aria-labelledby="pair-title" hidden>
           <div class="study-bar">
             <h2 id="pair-title" tabindex="-1">Compare two repairs</h2>
@@ -107,7 +200,7 @@
               <div class="code-review">
                 <div class="code-actions">
                   <div class="file-picker"><label for="pair-file">Final source</label><select id="pair-file"></select></div>
-                  <label class="context-switch"><input type="checkbox" id="pair-context" /> Show unchanged lines</label>
+                  <label class="context-switch"><input type="checkbox" id="pair-context" /> Show all lines</label>
                 </div>
                 <div id="pair-code-title" class="code-title"></div>
                 <div id="pair-code" role="region" aria-label="Final code differences, policy A and policy B" tabindex="0"></div>
@@ -116,6 +209,13 @@
             </div>
           </div>
         </section>
+        <div class="archive-head" id="studies">
+          <h2 tabindex="-1" id="archive-title">ForgeBench results</h2>
+            <div class="publication-status">
+              <span class="status-label" id="study-status">Loading evidence</span>
+              <p id="last-run"></p>
+            </div>
+        </div>
         <div class="study-controls">
           <div><label for="study-select">Recorded study</label>
             <select id="study-select"><option value="v0.3-pilot1">v0.3 pilot</option><option value="v0.2">v0.2 study</option></select>
@@ -123,35 +223,37 @@
           <div id="comparison-split-control"><label for="comparison-split">Sample</label>
             <select id="comparison-split"><option value="test">Primary test</option><option value="validation">Validation</option><option value="external">Source-derived</option></select>
           </div>
-          <p class="recorded-mode">Browsing replays uses no API credits.</p>
+          <div class="archive-switch">
+            <a href="#transfer">Model review</a><a href="#studies">Policies</a><a href="#verification-study">Verifier audit</a>
+          </div>
         </div>
         <div class="notice error" id="load-error" role="alert" hidden></div>
+        <div class="historical-results">
         <dl class="study-strip" aria-label="Study overview">
           <div>
             <dt>Catalog</dt>
-            <dd id="catalog-count">—</dd>
+            <dd id="catalog-count">–</dd>
           </div>
           <div>
             <dt>Recorded episodes</dt>
             <dd>
-              <span id="episode-count">—</span
+              <span id="episode-count">–</span
               ><small id="episode-split"></small>
             </dd>
           </div>
           <div>
             <dt>Models evaluated</dt>
-            <dd id="model-count">—</dd>
+            <dd id="model-count">–</dd>
           </div>
           <div>
             <dt>Benchmark version</dt>
-            <dd id="study-version">—</dd>
+            <dd id="study-version">–</dd>
           </div>
         </dl>
         <div class="comparison-grid">
           <figure class="cost-figure" aria-labelledby="chart-title">
             <div class="section-heading">
               <div>
-                <p class="eyebrow">Cost / quality</p>
                 <h2 id="chart-title">Success versus accounted cost</h2>
               </div>
               <span class="annotation">Higher &amp; left is better</span>
@@ -170,8 +272,7 @@
             ></ol>
           </figure>
           <aside class="study-context" aria-labelledby="coverage-title">
-            <p class="eyebrow">Study coverage</p>
-            <h2 id="coverage-title">What was actually measured</h2>
+            <h2 id="coverage-title">Study coverage</h2>
             <p class="coverage-copy" id="coverage-copy">
               The recorded artifact defines which tasks and policies were
               evaluated.
@@ -179,7 +280,7 @@
             <dl class="context-list">
               <div>
                 <dt>Evaluated models</dt>
-                <dd id="evaluated-models">—</dd>
+                <dd id="evaluated-models">–</dd>
               </div>
               <div>
                 <dt>Execution</dt>
@@ -207,8 +308,7 @@
         </div>
         <div class="section-heading table-heading">
           <div>
-            <p class="eyebrow">Policy comparison</p>
-            <h2 id="comparison-title">Five policies. One protocol.</h2>
+            <h2 id="comparison-title">Policy results</h2>
           </div>
           <p class="annotation">Scroll across for more metrics →</p>
         </div>
@@ -252,10 +352,10 @@
           success are different measures. “After repair” is conditional on
           repair attempts.
         </p>
+        </div>
         <section id="verification-study" aria-labelledby="audit-title">
           <div class="study-bar">
             <div>
-              <p class="eyebrow">Separate follow-up · Four seeds</p>
               <h2 id="audit-title">Did extra verification help?</h2>
             </div>
             <div class="audit-picker"><label for="audit-policy">Routing policy</label><select id="audit-policy" disabled><option value="all">All six policies</option></select></div>
@@ -297,7 +397,7 @@
           <span>September 25, 2026 · Aggregate results only</span>
           </p>
         </section>
-      </section>
+      </div>
 
       <section
         class="explorer-section"
@@ -306,8 +406,7 @@
       >
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Reproducible tasks</p>
-            <h2 id="explorer-title">Explore the benchmark</h2>
+            <h2 id="explorer-title">Browse repairs</h2>
           </div>
           <span class="annotation" id="catalog-summary"
             >Loading authored repositories</span
@@ -344,6 +443,17 @@
             </select>
           </div>
         </form>
+          <div class="walkthrough-entry" id="walkthrough-entry" hidden>
+            <div class="proof-heading"><h2>Example repairs</h2><span>Checks passed</span></div>
+            <table class="proof-grid">
+              <thead><tr><th scope="col">Task</th><th scope="col">Visible</th><th scope="col">Verify</th><th scope="col">Hidden</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><button type="button" id="walkthrough-repair" class="proof-button"><strong>Inspect a real repair →</strong><span id="repair-name"></span></button></th></tr>
+                <tr><th scope="row"><button type="button" id="walkthrough-miss" class="proof-button"><strong>See a verification miss →</strong><span id="miss-name"></span></button></th></tr>
+              </tbody>
+            </table>
+            <p id="walkthrough-description">Both passed the public checks. Only one passed every hidden test.</p>
+          </div>
         <div class="task-workspace">
           <aside class="task-sidebar" aria-label="Task selection">
             <div class="task-list-heading"><p class="list-count" id="filtered-count" role="status">
@@ -360,17 +470,17 @@
           >
             <div class="detail-heading">
               <div>
-                <p class="eyebrow" id="task-context">Task brief</p>
+                <p class="task-meta" id="task-context">Task brief</p>
                 <h3 id="task-title" tabindex="-1">Select an authored task</h3>
               </div>
-              <span class="status-label" id="task-split">—</span>
+              <span class="status-label" id="task-split">–</span>
             </div>
             <p class="task-description" id="task-description">
               Source files and the success criterion will appear here.
             </p>
             <div class="criterion">
               <h4>Success criterion</h4>
-              <p id="task-criterion">—</p>
+              <p id="task-criterion">–</p>
             </div>
             <button class="jump-link" id="inspect-selected" type="button" hidden>Inspect recorded run ↓</button>
             <div class="file-toolbar">
@@ -393,7 +503,7 @@ No source loaded.</pre
             </p>
             <details class="visible-checks">
               <summary>
-                Visible checks <span id="visible-count">—</span>
+                Visible checks <span id="visible-count">–</span>
               </summary>
               <ul id="visible-tests">
                 <li>No checks loaded.</li>
@@ -411,7 +521,6 @@ No source loaded.</pre
           <div class="link-result" id="run-link" role="status" hidden></div>
           <div class="run-heading">
             <div>
-              <p class="eyebrow">Stored execution</p>
               <h3 id="run-title" tabindex="-1">Inspect a recorded trajectory</h3>
               <p id="run-caption">
                 Select a task to see its available experiment runs.
@@ -429,19 +538,19 @@ No source loaded.</pre
             <dl id="run-metrics" class="run-metrics">
               <div>
                 <dt>Hidden tests</dt>
-                <dd>—</dd>
+                <dd>–</dd>
               </div>
               <div>
                 <dt>Accounted cost</dt>
-                <dd>—</dd>
+                <dd>–</dd>
               </div>
               <div>
                 <dt>Tokens</dt>
-                <dd>—</dd>
+                <dd>–</dd>
               </div>
               <div>
                 <dt>Latency</dt>
-                <dd>—</dd>
+                <dd>–</dd>
               </div>
             </dl>
           </div>
@@ -523,7 +632,7 @@ No source loaded.</pre
             </p>
             <div class="replay-controls" id="replay-controls" hidden>
               <div class="replay-actions"><button id="replay-play" class="primary-action" type="button">Play recorded trace</button><button id="replay-next" class="quiet-action" type="button">Next event</button><button id="replay-all" class="quiet-action" type="button">Show all events</button></div>
-              <label for="replay-step">Recorded event <span id="replay-position">—</span></label>
+              <label for="replay-step">Recorded event <span id="replay-position">–</span></label>
               <input id="replay-step" type="range" min="1" max="1" value="1" />
               <p id="replay-status" class="annotation" role="status">Playback only. No new model request.</p>
             </div>
@@ -621,13 +730,18 @@ No recorded candidate selected.</pre
         </section>
       </section>
 
+      <div id="trial-fallback">
+        <h2>Live trial</h2>
+        <p>The live worker has not confirmed availability. You can still inspect the recorded pilot.</p>
+        <a href="?version=v0.3-pilot1#explorer">Explore recordings →</a>
+      </div>
       <section class="live-trial-section" id="live-trial" aria-labelledby="live-title" hidden>
-        <div class="section-heading"><div><p class="eyebrow">Optional fresh trial</p><h2 id="live-title">Try one new candidate.</h2></div><span class="status-label" id="live-status">Checking availability</span></div>
+        <div class="section-heading"><div><h2 id="live-title">Run the fixed pilot task</h2></div><span class="status-label" id="live-status">Checking availability</span></div>
         <div class="live-trial-layout">
-          <div><p class="live-description">One published repair task, one new model request, then isolated test checks. This trial does not change the benchmark.</p>
+          <div><p class="live-description">Generate one candidate for a fixed Python task and check it in an isolated environment. This trial is separate from the recorded benchmark.</p>
             <p id="live-availability" class="annotation" role="status">Recorded replay remains available.</p>
-            <div class="live-actions"><button type="button" id="live-start" class="primary-action" disabled>Run one fresh trial</button><button type="button" id="live-recorded" class="quiet-action">Explore a recorded repair</button><button type="button" id="live-refresh" class="quiet-action" hidden>Refresh trial status</button></div>
-            <a id="live-task-link" class="text-link" href="?version=v0.3-pilot1&amp;task=binary_protocol-repair-1#explorer">Inspect the fixed task <span aria-hidden="true">↗</span></a>
+            <div class="live-actions"><button type="button" id="live-start" class="primary-action" disabled>Run live trial</button><button type="button" id="live-recorded" class="quiet-action">View recorded repair</button><button type="button" id="live-refresh" class="quiet-action" hidden>Refresh trial status</button></div>
+            <a id="live-task-link" class="text-link" href="?version=v0.3-pilot1&amp;task=binary_protocol-repair-1#task-title">Inspect the fixed task <span aria-hidden="true">↗</span></a>
             <details class="live-boundaries"><summary>Limits and privacy</summary><p>One trial per client network each UTC day. The shared allowance is at most $0.05 per UTC day and $1 per UTC month, within the original project budget. No custom prompts, uploaded code or account registration. Session cookies and a privately salted network identifier enforce admission limits. Model credentials stay in the private worker.</p></details>
           </div>
           <div class="live-observation" aria-live="polite"><p id="live-progress">A fresh trial starts only when you press the button.</p><dl id="live-metrics" class="detail-metrics" hidden></dl><ol id="live-events" class="live-events"></ol></div>
@@ -642,8 +756,7 @@ No recorded candidate selected.</pre
       >
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Method &amp; boundaries</p>
-            <h2 id="protocol-title">A routing experiment, kept inspectable.</h2>
+            <h2 id="protocol-title">ForgeBench methods</h2>
           </div>
           <a
             class="text-link"
@@ -652,6 +765,12 @@ No recorded candidate selected.</pre
             rel="noopener"
             >Protocol &amp; source <span aria-hidden="true">↗</span></a
           >
+        </div>
+        <div class="method-lead">
+          <h3>Fresh repair study · December 14, 2026</h3>
+          <p>We tested three model sizes on 24 new tasks and eight public exercises. For each task, a model submitted one patch, saw the public checks, then submitted a second patch. Hidden cases were scored after all 192 outputs were fixed.</p>
+          <div class="research-links"><a href="#transfer">View results ↓</a><a href="https://github.com/stelioszach03/forgerl/blob/main/artifacts/forgebench/fresh-transfer-v1/PROTOCOL.md">Study design ↗</a><a href="https://github.com/stelioszach03/forgerl/tree/main/artifacts/forgebench/fresh-transfer-v1">Reproduce results ↗</a></div>
+          <h3>Earlier policy experiments</h3>
         </div>
         <div class="protocol-grid">
           <div>
@@ -720,7 +839,7 @@ No recorded candidate selected.</pre
     <footer class="site-footer">
       <div>
         <a href="https://stelioszach.com/">Stelios Zacharioudakis</a
-        ><span>Research &amp; engineering</span>
+        ><span>ForgeRL</span>
       </div>
       <div>
         <a href="index.html">v0.1 pilot archive</a

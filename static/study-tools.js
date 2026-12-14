@@ -70,6 +70,7 @@
     validId,
     list,
     goTo,
+    inspectPairRun,
   }) {
     const $ = (id) => document.getElementById(id);
     const on = (id, event, callback) => $(id).addEventListener(event, callback);
@@ -95,6 +96,19 @@
       group.find((r) => r.id !== a.id && r.policy === "supervised_cost") ||
       group.find((r) => r.id !== a.id && r.policy === "adaptive") ||
       group.find((r) => r.policy !== a.policy);
+
+    // Keep keyboard focus order consistent with the stacked phone layout.
+    const narrow = window.matchMedia?.("(max-width:940px)");
+    const layout = $("pair-result").querySelector(".pair-layout");
+    function orderComparison() {
+      const first = layout.querySelector(narrow?.matches ? ".code-review" : ".pair-outcome");
+      if (layout.firstElementChild === first) return;
+      const focus = document.activeElement;
+      layout.prepend(first);
+      if (first.contains(focus)) focus.focus({ preventScroll: true });
+    }
+    orderComparison();
+    narrow?.addEventListener?.("change", orderComparison);
 
     $("copy-run").hidden = false;
     async function copy(url, target) {
@@ -139,6 +153,7 @@
     function resetComparison() {
       ++ticket;
       pair = [];
+      $("compare-selected").textContent = "Compare policies";
       $("compare-runs").hidden = true;
       $("pair-result").hidden = true;
       $("pair-link").hidden = true;
@@ -190,6 +205,9 @@
 
     function runReady(id) {
       $("compare-selected").hidden = !peers(byId(id));
+      $("compare-selected").textContent = pair.some((r) => r.id === id)
+        ? "Back to comparison"
+        : "Compare policies";
     }
 
     function addRow(label, values, format) {
@@ -226,6 +244,36 @@
       return el;
     }
 
+    function showRecording(run, tab) {
+      const destination = location.href;
+      const token = ticket;
+      inspectPairRun(run, tab, () => token === ticket && destination === location.href);
+    }
+
+    function focusComparison() {
+      goTo("compare-runs", "pair-title");
+    }
+
+    function testLink(r, label) {
+      const a = node("a", label);
+      const arrow = node("span", " →");
+      arrow.setAttribute("aria-hidden", "true");
+      a.append(arrow);
+      a.href = address(r, "tests").href;
+      a.setAttribute("aria-label", label + ", " + policyName(r.policy) + " tests and trace");
+      // A plain click keeps both reviewed files available. Modified clicks
+      // and sharing still use the recording's independent, portable URL.
+      a.addEventListener("click", (event) => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const origin = pairLink().href;
+        history.replaceState(history.state, "", origin);
+        history.pushState({ forgePair: origin }, "", a.href);
+        showRecording(r, "tests");
+      });
+      return a;
+    }
+
     function renderPair() {
       $("pair-metrics").replaceChildren();
       for (const [i, tag] of ["a", "b"].entries())
@@ -254,32 +302,85 @@
             .join(" → ") || "Unavailable",
       );
       addRow("Decisions", pair, decisions);
-      addRow("Recording", pair, (r, i) => {
-        const label = "Open " + (i ? "B" : "A");
-        const a = node("a", label);
-        const arrow = node("span", " →");
-        arrow.setAttribute("aria-hidden", "true");
-        a.append(arrow);
-        a.href = address(r, "tests").href;
-        a.setAttribute("aria-label", label + ", " + policyName(r.policy) + " tests and trace");
-        return a;
-      });
-      const same = pair.every(
+      addRow("Inspect", pair, (r, i) => testLink(r, (i ? "B" : "A") + "’s tests"));
+      const graded = pair.every((r) => r.heldout_total > 0 && Number.isInteger(r.heldout_passed));
+      const publicPassed = pair.every(
         (r) =>
           r.public_total > 0 &&
           r.public_passed === r.public_total &&
-          r.verification_total > 0 &&
-          r.verification_passed === r.verification_total,
+          (state.version === "v0.2" ||
+            (r.verification_total > 0 && r.verification_passed === r.verification_total)),
       );
-      const split = pair[0].solved !== pair[1].solved && pair.every((r) => r.heldout_total > 0);
-      $("pair-status").textContent =
-        same && split
-          ? "Both passed every public check. Only " +
-            (pair[0].solved ? "A" : "B") +
-            " passed all hidden tests."
-          : "Same task, study and requested seed. Results describe two recorded runs.";
+      const split = pair[0].solved !== pair[1].solved;
+      const outcome = !graded
+        ? "Hidden grading is incomplete."
+        : split
+          ? "Only " + (pair[0].solved ? "A" : "B") + " passed every hidden test."
+          : pair[0].solved
+            ? "Both passed every hidden test."
+            : "Both failed hidden grading.";
+      const status = $("pair-status");
+      status.replaceChildren(
+        node(
+          "span",
+          publicPassed && graded && !split && pair[0].solved
+            ? "Both passed all public and hidden tests."
+            : (publicPassed ? "Both passed the public checks. " : "") + outcome,
+        ),
+      );
+      const scores = node("span", null, "pair-scores");
+      scores.append(node("span", "Hidden tests"));
+      for (const [i, r] of pair.entries()) {
+        const label =
+          (i ? "B " : "A ") +
+          (r.heldout_total > 0 && Number.isInteger(r.heldout_passed)
+            ? r.heldout_passed + "/" + r.heldout_total
+            : "ungraded");
+        const link = testLink(r, label);
+        link.className = r.solved ? "ok" : "miss";
+        scores.append(link);
+      }
+      status.append(scores);
       $("pair-note").textContent =
-        "Costs include any reserved charges. Each run used its own recorded model calls. The hidden grader ran after routing stopped.";
+        "Same task and requested seed, separate model calls. Costs include any reserved charges.";
+    }
+
+    // Mark a localized substitution only when two changed lines have enough
+    // shared syntax. Recorded code stays text, including in the marked span.
+    function sourceLine(text, other, guard) {
+      const line = node("code");
+      const match =
+        guard && text.match(/isinstance\(maximum,\s*int\)|type\(maximum\)\s+is\s+not\s+int/);
+      if (match) {
+        line.append(
+          text.slice(0, match.index),
+          node("mark", match[0]),
+          text.slice(match.index + match[0].length),
+        );
+        return line;
+      }
+      if (other && !guard && text !== other && text.length + other.length < 2000) {
+        const tokens = (s) => s.match(/\w+|\s+|[^\w\s]/g) || [];
+        const left = tokens(text),
+          right = tokens(other);
+        let start = 0,
+          end = 0;
+        while (start < left.length && left[start] === right[start]) start++;
+        while (
+          end < Math.min(left.length, right.length) - start &&
+          left.at(-1 - end) === right.at(-1 - end)
+        )
+          end++;
+        const before = left.slice(0, start).join("");
+        const changed = left.slice(start, left.length - end).join("");
+        const after = left.slice(left.length - end).join("");
+        if (changed.trim() && (before + after).trim().length >= 5 && changed.length < 48) {
+          line.append(before, node("mark", changed), after);
+          return line;
+        }
+      }
+      line.textContent = text || " ";
+      return line;
     }
 
     function renderSource() {
@@ -291,52 +392,71 @@
       pre.scrollTop = 0;
       note.textContent = "";
       title.replaceChildren(
-        ...pair.map((r, i) => node("span", (i ? "B" : "A") + " · " + policyName(r.policy))),
+        ...pair.map((r, i) => {
+          const label = node("span");
+          label.append(node("b", i ? "B" : "A"), shortName(r.policy));
+          return label;
+        }),
       );
       const [a, b] = pair.map((r) =>
         Object.hasOwn(r.final_files ?? {}, file) ? r.final_files[file] : null,
       );
       const lines = alignLines(typeof a === "string" ? a : "", typeof b === "string" ? b : "");
-      const diff = lines.filter((row) => !row.equal);
+      const diff = lines.filter((row) => !row.equal && (row.a?.line.trim() || row.b?.line.trim()));
       const display = $("pair-context").checked ? lines : diff;
-      if (!file || a === null || b === null) {
-        note.textContent =
-          "One or both recordings have no final source for this file. Missing code is left blank.";
-      } else if (
+      // Describe only the inspected pair, in either order. The description
+      // concerns the two guards, never the withheld test case.
+      const featured =
         file === "service.py" &&
         pair.some((r) => r.id === example()?.id) &&
-        pair.some((r) => r.policy === "supervised_cost")
-      ) {
-        const aLoose = pair[0].id === example()?.id;
+        pair.some((r) => r.policy === "supervised_cost");
+      const guard =
+        featured && diff.find((row) => checksMaximum(row.a?.line) && checksMaximum(row.b?.line));
+      pre.classList.toggle("focused-diff", Boolean(guard) && !$("pair-context").checked);
+      if (!file || a === null || b === null) {
+        note.textContent = "Missing final source is left blank.";
+      } else if (guard) {
+        note.append(
+          "Python treats ",
+          node("code", "bool"),
+          " as a subclass of ",
+          node("code", "int"),
+          ". Without the hidden input, this alone cannot explain the failure.",
+        );
+      } else if (diff.length) {
         note.textContent =
-          "Look at the check on maximum. " +
-          (aLoose ? "A" : "B") +
-          " accepts Boolean values as integers. " +
-          (aLoose ? "B" : "A") +
-          " requires the exact int type. The hidden inputs are withheld, so this contrast alone cannot explain the failed test.";
-      } else {
-        note.textContent =
-          "Numbers refer to each final file. Open either recording for the original patch and full sequence of decisions.";
-      }
+          "Line numbers refer to each final file. Open a recording to see its patch and tests.";
+      } else note.textContent = "";
+      note.hidden = !note.textContent;
       if (!display.length)
         pre.append(
           node(
             "p",
-            file ? "No changed lines in this file." : "No final source recorded.",
+            file
+              ? "No changed nonblank lines. Show unchanged lines to inspect both files."
+              : "No final source recorded.",
             "empty-copy",
           ),
         );
       const frag = document.createDocumentFragment();
       for (const row of display) {
         const item = node("div", null, row.equal ? "line-pair unchanged" : "line-pair");
-        if (!row.equal && checksMaximum(row.a?.line) && checksMaximum(row.b?.line))
-          item.classList.add("key-change");
+        if (row === guard) item.classList.add("key-change");
         for (const key of ["a", "b"]) {
           const entry = row[key];
           const line = node("div", null, "side-" + key);
           if (entry) {
             const label = node("span", key.toUpperCase() + " " + entry.number);
-            line.append(label, node("code", entry.line || " "));
+            const other = row[key === "a" ? "b" : "a"]?.line;
+            line.append(label, sourceLine(entry.line, other, row === guard));
+            if (row === guard) {
+              const hint = node("small");
+              hint.append(
+                node("code", "maximum=True"),
+                entry.line.includes("isinstance") ? " passes this check" : " raises ValueError",
+              );
+              line.append(hint);
+            }
           } else line.setAttribute("aria-hidden", "true");
           item.append(line);
         }
@@ -349,7 +469,7 @@
           if (!focus.isConnected || $("pair-context").checked) return;
           pre.scrollTop = Math.max(
             0,
-            focus.getBoundingClientRect().top - pre.getBoundingClientRect().top + pre.scrollTop - 25,
+            focus.getBoundingClientRect().top - pre.getBoundingClientRect().top + pre.scrollTop - 1,
           );
         });
       }
@@ -360,13 +480,15 @@
     async function loadPair(a, b, options = {}) {
       const group = peers(a);
       const id = ++ticket;
+      const available = pair;
       pair = [];
+      $("compare-selected").textContent = "Compare policies";
       $("copy-pair").disabled = true;
       $("pair-result").hidden = true;
       $("pair-link").hidden = true;
       $("retry-pair").hidden = true;
       $("compare-runs").hidden = false;
-      if (options.jump) goTo("compare-runs", "pair-title");
+      if (options.jump) focusComparison();
       if (!group || !b || !group.includes(b) || a.id === b.id) {
         $("pair-status").textContent =
           "That pair is unavailable. Choose another task or compare two recordings from the same seed.";
@@ -378,7 +500,13 @@
       $("pair-task").value = keyFor(a);
       $("pair-task-caption").textContent =
         "Task · " +
-        (a.split === "external" ? "source-derived" : a.split) +
+        (a.split === "external"
+          ? "source-derived"
+          : a.split === "test"
+            ? state.version === "v0.2"
+              ? "held-out test"
+              : "primary test"
+            : a.split) +
         " · seed " +
         (a.study_seed ?? a.seed);
       for (const [i, suffix] of ["a", "b"].entries()) {
@@ -389,7 +517,8 @@
       }
       $("pair-status").textContent = "Loading the two recordings…";
       const fetchRun = (row) =>
-        state.run?.id === row.id ? state.run : request("/runs/" + encodeURIComponent(row.id));
+        available.find((run) => run.id === row.id) ||
+        (state.run?.id === row.id ? state.run : request("/runs/" + encodeURIComponent(row.id)));
       try {
         const results = await Promise.all([fetchRun(a), fetchRun(b)]);
         if (id !== ticket) return;
@@ -401,6 +530,7 @@
         )
           throw new Error("Mismatched recording");
         pair = results;
+        if (state.run) runReady(state.run.id);
         renderPair();
         const files = pair.map((r) => r.final_files ?? {});
         const names = [...new Set(files.flatMap(Object.keys))].sort();
@@ -436,6 +566,10 @@
     }
 
     function restore(url) {
+      if (pair.length && pairLink().href === url.href) {
+        focusComparison();
+        return;
+      }
       const q = url.searchParams;
       const a = byId(q.get("run")),
         b = byId(q.get("compare"));
@@ -448,7 +582,13 @@
     }
 
     on("compare-example", "click", () => openPair(example(), false));
-    on("compare-selected", "click", () => openPair(byId($("run-select").value), true));
+    on("compare-selected", "click", () => {
+      const selected = $("run-select").value;
+      if (!pair.some((r) => r.id === selected)) return openPair(byId(selected), true);
+      if (history.state?.forgePair === pairLink().href) return history.back();
+      history.replaceState({}, "", pairLink());
+      focusComparison();
+    });
     on("pair-task", "change", () => {
       const group = groups.get($("pair-task").value);
       if (!group) return;
@@ -462,7 +602,10 @@
     });
     for (const id of ["pair-a", "pair-b", "retry-pair"])
       on(id, id === "retry-pair" ? "click" : "change", () =>
-        loadPair(byId($("pair-a").value), byId($("pair-b").value)),
+        loadPair(byId($("pair-a").value), byId($("pair-b").value), {
+          file: $("pair-file").value,
+          context: $("pair-context").checked,
+        }),
       );
     for (const id of ["pair-file", "pair-context"])
       on(id, "change", () => {
@@ -600,7 +743,8 @@
       }
     }
     loadAudit();
-    return { catalogReady, runReady, copy, restore, resetComparison, reset };
+    const cachedRun = (id) => pair.find((row) => row.id === id);
+    return { catalogReady, runReady, copy, restore, resetComparison, reset, cachedRun };
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports = { alignLines };
