@@ -1,6 +1,8 @@
 # ForgeRL
 
-**An ongoing research platform for adaptive routing and coding-agent evaluation.**
+Inspect patches, test outcomes and routing decisions across 162 coding-agent episodes on 27 tasks. A separate follow-up recorded 1,296 attempts on the same tasks.
+
+[Project timeline](TIMELINE.md) · [Portfolio](https://stelioszach.com/projects/#forgerl)
 
 [Evidence dashboard](https://stelioszach.com/demos/forgerl/) · [ForgeBench protocol](docs/forgebench/PROTOCOL.md) · [Task catalog](docs/forgebench/CATALOG.md) · [Operations](docs/forgebench/OPERATIONS.md) · [v0.1 pilot](docs/PILOT_FINDINGS.md)
 
