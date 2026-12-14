@@ -1,0 +1,149 @@
+{
+  "schema": "forgebench-verification-review-v1",
+  "attempts": 1296,
+  "seeds": [
+    31,
+    47,
+    73,
+    101
+  ],
+  "paired": {
+    "strong_only": {
+      "n": 72,
+      "off_solved": 66,
+      "on_solved": 65,
+      "gain": 4,
+      "loss": 5,
+      "unchanged": 63,
+      "solved": 131,
+      "accounted_total_usd": "0.028803"
+    },
+    "cheap_only": {
+      "n": 72,
+      "off_solved": 60,
+      "on_solved": 63,
+      "gain": 4,
+      "loss": 1,
+      "unchanged": 67,
+      "solved": 123,
+      "accounted_total_usd": "0.021297"
+    },
+    "escalate_on_failure": {
+      "n": 72,
+      "off_solved": 58,
+      "on_solved": 59,
+      "gain": 3,
+      "loss": 2,
+      "unchanged": 67,
+      "solved": 117,
+      "accounted_total_usd": "0.018696"
+    },
+    "static_router": {
+      "n": 72,
+      "off_solved": 61,
+      "on_solved": 60,
+      "gain": 3,
+      "loss": 4,
+      "unchanged": 65,
+      "solved": 121,
+      "accounted_total_usd": "0.017272"
+    },
+    "adaptive": {
+      "n": 72,
+      "off_solved": 63,
+      "on_solved": 65,
+      "gain": 6,
+      "loss": 4,
+      "unchanged": 62,
+      "solved": 128,
+      "accounted_total_usd": "0.036398"
+    },
+    "supervised_cost": {
+      "n": 72,
+      "off_solved": 64,
+      "on_solved": 60,
+      "gain": 1,
+      "loss": 5,
+      "unchanged": 66,
+      "solved": 124,
+      "accounted_total_usd": "0.031611"
+    },
+    "all": {
+      "n": 432,
+      "off_solved": 372,
+      "on_solved": 372,
+      "gain": 21,
+      "loss": 21,
+      "unchanged": 390,
+      "solved": 744,
+      "accounted_total_usd": "0.154077"
+    }
+  },
+  "eligible": 428,
+  "excluded": {
+    "provider_error": 2,
+    "no_final_green_comparison": 2
+  },
+  "misses": 58,
+  "pilot_n": 107,
+  "pilot_misses": 12,
+  "groups": [
+    {
+      "family": "apportionment",
+      "n": 70,
+      "misses": 28
+    },
+    {
+      "family": "edit_distance",
+      "n": 72,
+      "misses": 0
+    },
+    {
+      "family": "expression_engine",
+      "n": 72,
+      "misses": 0
+    },
+    {
+      "family": "graph_dependencies",
+      "n": 72,
+      "misses": 0
+    },
+    {
+      "family": "interpolation",
+      "n": 71,
+      "misses": 30
+    },
+    {
+      "family": "tabular_join",
+      "n": 71,
+      "misses": 0
+    }
+  ],
+  "rules": {
+    "same": {
+      "brier": 0.10922152,
+      "flagged": 165,
+      "misses_flagged": 47,
+      "passing_flagged": 118,
+      "random_expected_misses_flagged": 22.3598,
+      "misses_left": 11,
+      "precision": 0.284848,
+      "recall": 0.810345
+    },
+    "siblings": {
+      "brier": 0.09131766,
+      "flagged": 213,
+      "misses_flagged": 58,
+      "passing_flagged": 155,
+      "random_expected_misses_flagged": 28.8645,
+      "misses_left": 0,
+      "precision": 0.2723,
+      "recall": 1.0
+    }
+  },
+  "pooled_brier": 0.11741397,
+  "source_sha256": {
+    "artifacts/forgebench/v0.3-pilot1/explorer/benchmark.json": "801817b5aaa7f5b816da5c3738ff9477ab3d5bf8019a83184083796cde1ba769",
+    "artifacts/forgebench/exposed-replication-v1/analysis/cells.csv": "0305bdb0ba66a8cfaf1c48347ea7d260643e59b0423c2702735a537286c2858a"
+  }
+}

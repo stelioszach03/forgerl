@@ -1172,6 +1172,10 @@ select:hover {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.notice a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .notice.error {
   border-left-color: var(--error);
   color: var(--error);
@@ -1655,11 +1659,19 @@ select:hover {
     font-size: 10px;
   }
   .inspector-tabs {
-    padding: 0 16px;
-    gap: 19px;
+    padding: 0 10px;
+    justify-content: space-between;
+    gap: 8px;
   }
   .inspector-tabs button {
-    font-size: 10px;
+    flex: 0 1 auto;
+    white-space: normal;
+    line-height: 1.35;
+    font-size: 11px;
+  }
+  #event-count {
+    display: block;
+    margin: 2px 0 0;
   }
   .inspector-panel {
     padding: 16px;
@@ -1765,12 +1777,10 @@ select:hover {
     font-size: 27px;
   }
   .inspector-tabs {
-    gap: 17px;
-    padding-left: 13px;
-    padding-right: 13px;
+    gap: 4px;
   }
   .inspector-tabs button {
-    font-size: 9px;
+    font-size: 10px;
   }
   .task-detail,
   .run-heading,
@@ -1850,4 +1860,361 @@ select:hover {
 .recorded-next:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.pilot-results { max-width: 960px; }
+.pilot-results .page-heading { display: grid; gap: 20px; }
+.pilot-results .lede, .pilot-results .leaderboard :is(th, td) { font-size: 14px; }
+.pilot-results .leaderboard { white-space: normal; }
+.pilot-results .leaderboard :is(th, td):last-child { text-align: right; }
+.pilot-results .leaderboard tbody th {
+  background: transparent;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+.pilot-results .table-note, .pilot-results .text-link { font-size: 13px; }
+
+
+/* Recorded examples share a single live comparison table. */
+body:not(:has(.pilot-results)) .site-header { height:66px }
+.site-header nav a,.portfolio-link { font-size:14px }
+#comparison .page-heading { padding:32px 0 25px; gap:44px; align-items:center }
+.study-heading { flex:1; min-width:0 }
+.study-heading h1 { font-size:clamp(29px,2.7vw,39px); line-height:1.16; letter-spacing:-.035em; margin:0 0 12px }
+.study-heading .lede { font-size:16px; line-height:1.55; max-width:47ch; text-wrap:pretty }
+.study-heading .publication-status { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:15px; align-items:center; text-align:left }
+.study-heading .publication-status p { margin:0; font:13px/1.5 var(--sans) }
+.study-heading .status-label { font:600 13px/1.5 var(--sans) }
+#walkthrough-entry { display:block; flex:1.08; min-width:0; max-width:670px; padding:0 0 0 32px; border-left:1px solid var(--line) }
+.proof-heading, .task-list-heading, .run-nav { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.proof-heading h2 { font-weight:600; font-size:18px; line-height:1.4; letter-spacing:-.02em }
+.proof-heading span { color:var(--muted); font-size:12px }
+.proof-grid { width:100%; border-collapse:collapse; text-align:center; font-size:14px }
+.proof-grid thead th { font-size:12px; font-weight:500; color:var(--muted); padding:9px 3px 5px; width:15% }
+.proof-grid th:first-child { text-align:left; width:55%; padding-left:0 }
+.proof-grid tbody tr { position:relative; border-block:1px solid var(--line) }
+.proof-grid tbody tr:hover,.proof-grid tbody tr:focus-within { background:var(--surface) }
+.proof-grid tbody th { padding:0 }
+.proof-button { padding:10px 4px 10px 0; text-align:left; background:none; color:var(--text); border:0; display:block; line-height:1.4; width:100% }
+.proof-button::after { content:""; position:absolute; inset:0 }
+.proof-button strong { display:block; color:var(--accent); font-size:15px; font-weight:600 }
+.proof-button span { display:block; margin-top:3px; color:var(--muted); font-size:13px; font-weight:400 }
+.proof-button:hover strong { text-decoration:underline; text-underline-offset:4px }
+.proof-grid td { font:14px var(--mono); padding:8px 3px; font-variant-numeric:tabular-nums }
+.proof-pass { color:var(--text) }
+.proof-fail { color:var(--warning); font-weight:650 }
+.proof-blocks { display:flex; justify-content:center; gap:2px; margin:5px auto 0; max-width:44px }
+.proof-blocks i { display:block; flex:1; height:5px; border-radius:1px; background:var(--accent) }
+.proof-blocks .missed { background:var(--warning) }
+#walkthrough-description { font-size:13px; margin-top:10px; line-height:1.5; max-width:none }
+#comparison .study-controls { margin:0; border-top:1px solid var(--line); border-bottom:0; padding:15px 0 18px; align-items:center; gap:16px 24px }
+.study-controls > div { display:flex; align-items:center; gap:12px }
+.study-controls label { margin:0; font-size:13px }
+.study-controls select { font-size:14px; padding:7px 8px; min-height:42px }
+.study-controls .recorded-mode { font-size:13px; color:var(--muted) }
+#comparison .study-strip { padding-block:15px }
+#comparison .study-strip dt { font-size:13px }
+#comparison .study-strip dd { font-size:19px; line-height:1.35 }
+#episode-split { font-size:12px }
+#comparison .comparison-grid { padding-top:25px }
+#comparison .coverage-copy,.context-list dd,.context-list dt,.cost-figure figcaption,.chart-legend li,
+#comparison .table-note,.text-link,.filters label,.run-selector label,.list-count,.task-option small,.criterion p,
+.task-description,.visible-checks summary,.source-note,.test-note,.trace-note,.test-row p,.trace-event p,
+.event-details summary,.trace-event-heading h4,.detail-metrics :is(dt,dd),.run-footer p { font-size:13px }
+#comparison .leaderboard th,#comparison .leaderboard td,#comparison .leaderboard td small {font-size:12px}
+#comparison .leaderboard :is(td,th):first-child { position:sticky; left:0; background:var(--surface); max-width:230px; white-space:normal; overflow-wrap:anywhere; min-width:180px; line-height:1.5 }
+.extension-study { display:flex; flex-wrap:wrap; gap:5px 16px; align-items:center; margin:20px 0; font-size:13px; color:var(--muted) }
+.extension-study a { display:inline-flex; min-height:38px; align-items:center; color:var(--accent); text-decoration:underline; text-underline-offset:4px }
+.task-list-heading { padding-inline:16px; border-bottom:1px solid var(--line) }
+.task-list-heading .list-count { padding-inline:0; border:0; min-height:44px; display:flex; align-items:center }
+.jump-link { font-size:14px; min-height:44px; line-height:1.4; font-weight:500; border:0; color:var(--accent); background:transparent; text-align:left; padding:5px 0 }
+.jump-link:hover { text-decoration:underline; text-underline-offset:4px }
+#other-example { text-align:right }
+.task-workspace:has(.task-detail[hidden]) { grid-template-columns:1fr }
+.task-option strong { font-size:14px }
+.filters select,.filters input,.run-selector select { font-size:14px }
+.run-nav { padding:0 24px; border-bottom:1px solid var(--line) }
+.run-heading { padding-top:16px; padding-bottom:13px }
+.run-heading .eyebrow { display:none }
+.run-heading h3 { margin:0 }
+.run-heading p:last-child { font-size:12px }
+.run-workspace .status-label,.run-metrics dt,.run-workspace .notice,.test-row span { font-size:12px }
+.inspector-tabs button { font-size:14px }
+.run-workspace .source-code,.task-detail .source-code,.run-workspace .diff-code,.event-data { font:13px/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere }
+.run-workspace .diff-line { min-width:0; min-height:1.65em; white-space:pre-wrap; overflow-wrap:anywhere }
+.run-workspace .diff-line:is(.add,.remove) { padding-left:2em; text-indent:-1.25em }
+.run-heading .run-selector { width:350px }
+.run-workspace .run-heading { gap:16px }
+#run-title { scroll-margin-top:0 }
+@media(max-width:1000px){
+  #comparison .page-heading { display:block }
+  #walkthrough-entry { margin-top:20px; padding-left:0; border:none; max-width:none }
+  .study-heading .lede { max-width:none }
+  #comparison .study-controls { gap:14px }
+  .study-controls > div { flex:1 1 auto }
+  .study-controls .recorded-mode { margin:0; flex-basis:100% }
+}
+@media(max-width:620px){
+  body:not(:has(.pilot-results)) .site-header { height:93px }
+  .header-inner { padding-block:4px 0 }
+  .site-header nav { gap:18px; height:44px; justify-content:space-between }
+  .site-header nav a,.portfolio-link { min-height:44px; font-size:14px }
+  .portfolio-link { top:4px }
+  html { scroll-padding-top:106px }
+  #comparison .page-heading { padding:20px 0 }
+  .study-heading h1 { font-size:27px; margin-bottom:8px }
+  .study-heading .lede { font-size:14px }
+  .study-heading .publication-status { gap:12px; margin-top:10px }
+  .study-heading .publication-status p,.study-heading .status-label {font-size:12px}
+  #walkthrough-entry { margin-top:19px; border-top:1px solid var(--line);padding-top:17px }
+  .proof-heading h2 { font-size:16px }
+  .proof-heading span { font-size:12px }
+  .proof-grid thead th { font-size:11px; padding-inline:3px }
+  .proof-button strong { font-size:14px }
+  .proof-button span { font-size:12px;line-height:1.4 }
+  .proof-grid td { font-size:13px }
+  .proof-blocks { max-width:32px }
+  #comparison .study-controls { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px; padding-block:14px }
+  .study-controls > div { display:block }
+  .study-controls label { font-size:13px; margin-bottom:5px }
+  .study-controls select { min-height:44px; font-size:16px }
+  .study-controls .recorded-mode { grid-column:1/-1; font-size:12px }
+  #comparison .study-strip { padding:0 }
+  #comparison .study-strip > div { padding:12px 8px }
+  #comparison .study-strip > div:nth-child(odd) { padding-left:0 }
+  #comparison .study-strip > div:nth-child(even) { padding-left:14px }
+  #comparison .study-strip dt { font-size:12px }
+  #comparison .study-strip dd { font-size:17px }
+  #episode-split { font-size:11px }
+  .filters select,.filters input { font-size:16px }
+  .run-nav { padding-inline:12px; gap:8px }
+  .run-nav .jump-link { font-size:13px }
+  .run-heading .run-selector { width:100%; max-width:100% }
+  .run-workspace .run-heading { padding:12px 14px 10px; gap:10px }
+  .run-heading h3 { font-size:18px }
+  .run-heading p:last-child { line-height:1.45; font-size:12px }
+  .run-summary { gap:6px; padding:0 14px 12px }
+  .run-metrics { display:grid; grid-template-columns:1fr 1fr; width:100%; gap:6px 12px }
+  .run-metrics > div { display:flex; flex-direction:column; gap:0 }
+  .run-workspace .run-metrics dd { font-size:14px; margin:0 }
+  .run-workspace .run-metrics dt { font-size:12px }
+  .inspector-tabs { gap:8px; padding-inline:10px }
+  .inspector-tabs button { font-size:13px; white-space:nowrap; min-height:44px }
+  #event-count { display:none }
+  .inspector-panel { padding:13px 10px }
+  .run-workspace .diff-code,.task-detail .source-code,.run-workspace .source-code,.event-data { font-size:12px }
+  #comparison .leaderboard :is(td,th):first-child { min-width:127px;max-width:138px }
+  #comparison .leaderboard td small { font-size:11px }
+  #comparison .leaderboard th,#comparison .leaderboard td { padding-inline:8px }
+}
+@media(max-width:355px){
+  .proof-button strong { font-size:13px }
+  .inspector-tabs button { font-size:12px }
+  .inspector-tabs { gap:4px }
+  .site-header nav a { font-size:13px }
+}
+#comparison .study-controls label { white-space:nowrap }
+#comparison .study-strip small:empty { display:none }
+@media(min-width:1001px){ #comparison .study-controls select { width:auto; min-width:145px } }
+
+/* Give WebKit an explicit root canvas behind the document. */
+html { background: var(--bg) }
+.study-controls select { height:44px }
+/* Explicit colors also expose the native menu's dark theme to assistive tools. */
+#comparison .study-controls select, #explorer select {
+  height:44px; min-height:44px;
+  -webkit-appearance:none; appearance:none;
+  color:#e8eff3; background-color:#101d27;
+  padding-right:24px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 14px center,right 9px center;
+  background-repeat:no-repeat; background-size:5px 5px;
+}
+
+.inspector-tabs button { min-width: 44px }
+@media(max-width:620px) {
+  .inspector-tabs button { flex:1 1 0; min-height:44px }
+}
+
+/* Matched recordings. All compared content is static evidence. */
+.research-actions, .bar-actions, .audit-links {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 22px;
+}
+.research-actions { margin-top:19px }
+.research-actions .primary-action { font-size:14px; border-radius:5px; min-height:46px }
+.research-actions .jump-link { display:inline-flex; align-items:center; gap:8px; min-height:44px }
+#comparison .study-heading .publication-status { margin-top:12px }
+#compare-runs, #verification-study {
+  padding:24px 0 30px; border-top:1px solid var(--line);
+  --pair-split: minmax(365px,.87fr) minmax(0,1.4fr);
+}
+#compare-runs { scroll-margin-top:-14px }
+.study-bar, .code-actions {
+  display:flex; gap:18px; align-items:center; justify-content:space-between;
+}
+.study-bar h2 { font-size:clamp(21px,2.2vw,30px); line-height:1.25; font-weight:600; letter-spacing:-.03em }
+.bar-actions button { font-size:14px; min-height:44px }
+#close-pair { color:var(--muted) }
+#close-pair span { font-size:18px; vertical-align:middle }
+.link-result { color:var(--accent); font-size:14px; margin-bottom:10px }
+#run-link { padding:12px 24px 0 }
+.link-result input { margin-top:6px; font-size:14px }
+.run-nav { flex-wrap:wrap; gap:0 20px }
+.run-nav button { min-height:44px }
+#other-example { margin-left:auto }
+.pair-pickers {
+  display:grid; grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));
+  gap:14px 18px; margin-top:14px;
+}
+:is(#compare-runs,#verification-study) label {
+  display:block; color:var(--muted); font-size:13px; font-weight:500; min-width:0;
+}
+:is(#compare-runs,#verification-study) select {
+  display:block; padding:6px 26px 6px 12px; width:100%; min-height:44px; margin-top:5px; height:44px;
+  color:var(--text); font-size:14px; font-weight:450; background-color:var(--surface);
+  appearance:none; -webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:right 14px center,right 9px center; background-repeat:no-repeat; background-size:5px 5px;
+}
+.pair-status { font-size:15px; color:var(--text); margin:18px 0 }
+.pair-layout { display:grid; grid-template-columns:var(--pair-split); align-items:start; gap:30px }
+.pair-layout > div { min-width:0 }
+.pair-table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:14px }
+.pair-table :is(td,th) {
+  text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; line-height:1.45;
+}
+.pair-table th { font-size:13px; font-weight:500; color:var(--muted) }
+.pair-table tr > :first-child { width:23%; padding-left:0 }
+.pair-table thead th { padding-block:12px; border-top:1px solid var(--line) }
+.pair-table thead th:not(:first-child) { color:var(--text); font-size:14px; font-weight:600 }
+.pair-table td { font-variant-numeric:tabular-nums; font-feature-settings:"tnum" }
+.pair-table .ok,.pair-table a { color:var(--accent) }
+.pair-table a { display:inline-flex; min-height:44px; align-items:center }
+.pair-table a:hover, .audit-links a:hover { text-decoration:underline; text-underline-offset:4px }
+.pair-table tr:last-child td { padding-block:0 }
+.pair-table .miss { color:var(--warning) }
+.pair-decisions small { display:block; color:var(--muted); font-size:12px; margin-top:5px }
+.pair-note { margin-top:12px; font-size:13px; line-height:1.6; color:var(--muted) }
+.code-actions { align-items:end; margin-bottom:12px }
+.code-actions .file-picker { flex:1; max-width:320px }
+#compare-runs .context-switch { min-height:44px; display:flex; align-items:center; gap:8px; cursor:pointer }
+.context-switch input { width:17px; min-height:17px; height:17px; margin:0; accent-color:var(--accent) }
+.code-title, .line-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.code-title { font-size:13px; font-weight:550; padding:9px 0; background:var(--surface); color:var(--heading,var(--text)) }
+.code-title span { padding:0 10px }
+#pair-code {
+  max-height:360px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#466877 var(--code);
+  background:var(--code); border-block:1px solid var(--line);
+}
+.line-pair > div {
+  display:grid; grid-template-columns:38px minmax(0,1fr); gap:5px; align-content:start;
+  padding:3px 8px; color:var(--text); font:12px/1.6 var(--mono);
+}
+.line-pair .side-a { background:rgba(228,193,134,.065); border-right:1px solid var(--line) }
+.line-pair .side-b { background:rgba(115,217,193,.065) }
+.line-pair span { font:11px/1.75 var(--mono); color:var(--warning); white-space:nowrap }
+.line-pair .side-b span { color:var(--accent) }
+.line-pair code { font:inherit; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2 }
+.line-pair.unchanged > div,.line-pair > div:empty { background:transparent; color:var(--muted) }
+.line-pair.unchanged span { color:var(--muted) }
+.line-pair:hover { background:var(--surface) }
+
+/* The later replication remains visibly separate from the pilot. */
+#verification-study { margin-top:32px; padding-top:32px }
+#verification-study .audit-picker { width:min(240px,100%) }
+#verification-study .eyebrow { margin-bottom:6px }
+.audit-intro, #audit-delta, .audit-limit, #audit-error {
+  color:var(--muted); font-size:14px; margin:14px 0; max-width:85ch;
+}
+.audit-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin-top:25px }
+.audit-comparison > div {
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+  border-block:1px solid var(--line); padding:12px 0; color:var(--muted); font-size:15px;
+}
+.audit-comparison strong { color:var(--text); font:500 24px/1.4 var(--mono); letter-spacing:-.045em }
+.audit-comparison > div:last-child strong { color:var(--accent) }
+#audit-delta { color:var(--text); font-size:15px }
+.audit-details { border-block:1px solid var(--line); margin-top:22px }
+.audit-details summary {
+  color:var(--accent); min-height:48px; padding-block:12px;
+  cursor:pointer; font-size:16px; font-weight:550;
+}
+.audit-columns { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:48px; padding:18px 0 10px }
+.audit-columns h3 { margin:0 0 8px; font-size:18px; color:var(--text); letter-spacing:-.015em }
+.audit-columns p { margin:0 0 12px; color:var(--muted); font-size:14px }
+#audit-families > div { display:grid; grid-template-columns:145px 1fr 72px; gap:12px; align-items:center; min-height:38px }
+#audit-families span::first-letter { text-transform:uppercase }
+#audit-families strong { text-align:right; font:13px var(--mono); color:var(--muted) }
+#audit-families meter { width:100%; height:9px; border:none; appearance:none; background:var(--line); border-radius:2px }
+#audit-families meter::-webkit-meter-bar { background:var(--line); border:none; border-radius:2px }
+#audit-families meter::-webkit-meter-optimum-value { background:var(--warning); border-radius:2px }
+#audit-families meter::-moz-meter-bar { background:var(--warning) }
+#review-result { margin-top:12px }
+#review-result dl { margin:12px 0 }
+#review-result dl > div { display:flex; align-items:baseline; justify-content:space-between; gap:14px; border-top:1px solid var(--line); padding-block:6px }
+#review-result dt { color:var(--muted); font-size:14px }
+#review-result dd { font:14px var(--mono); margin:0 }
+.audit-links { margin-bottom:14px }
+.audit-links a { display:inline-flex; min-height:44px; align-items:center; color:var(--accent) }
+#verification-study .extension-study { margin:14px 0 0 }
+@media (max-width:940px) {
+  .pair-layout, .audit-columns { grid-template-columns:minmax(0,1fr); gap:24px }
+  .pair-table tr > :first-child { width:24% }
+  .pair-pickers { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .pair-pickers label:first-child { grid-column:1/-1 }
+  #pair-task { min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis }
+}
+@media (max-width:620px) {
+  .research-actions { gap:6px 14px; margin-top:16px }
+  .research-actions .primary-action { font-size:13px; gap:7px; padding:10px 11px }
+  .research-actions .jump-link { font-size:13px; gap:4px }
+  #compare-runs { scroll-margin-top:0; padding-top:10px }
+  .study-bar { flex-wrap:wrap; gap:4px 12px }
+  .study-bar h2 { font-size:21px }
+  .bar-actions { gap:14px }
+  .bar-actions button { font-size:13px }
+  .run-nav { display:grid; grid-template-columns:1fr 1fr; gap:0 8px }
+  .run-nav button { font-size:13px }
+  .run-nav button:nth-child(even) { text-align:right }
+  .pair-pickers { gap:10px }
+  :is(#compare-runs,#verification-study) select, .link-result input { font-size:16px; padding-left:8px }
+  .pair-table :is(th,td) { padding:7px 4px; font-size:13px }
+  .pair-table thead th:not(:first-child) { font-size:13px }
+  .pair-table tr > :first-child { width:23%; font-size:12px }
+  .pair-table td:last-child { padding-right:0 }
+  .pair-status { font-size:14px; line-height:1.5; margin:13px 0 }
+  .pair-decisions small { font-size:12px }
+  .code-actions { flex-wrap:wrap; gap:5px; align-items:center; margin-bottom:7px }
+  .code-actions .file-picker { flex-basis:100%; max-width:none }
+  .code-title span { font-size:12px; padding:0 8px }
+  .line-pair { grid-template-columns:1fr; border-bottom:1px solid var(--line) }
+  .line-pair > div { padding:6px 8px }
+  .line-pair > div:empty { display:none }
+  .line-pair .side-a { border-right:none }
+  .line-pair.unchanged .side-b { display:none }
+  #pair-code { max-height:430px }
+  #verification-study .audit-picker { width:100%; margin-top:12px }
+  .audit-comparison { gap:16px; margin-top:16px }
+  .audit-comparison > div { display:grid; gap:5px; font-size:14px }
+  .audit-comparison strong { font-size:21px }
+  #audit-families > div { grid-template-columns:128px 1fr 64px; gap:8px; font-size:13px }
+  #audit-families strong { font-size:12px }
+}
+.pair-table a span { margin-left:6px }
+#pair-code .key-change { box-shadow:inset 3px 0 0 var(--accent); background:#172d35 }
+#pair-code .key-change code { color:var(--white,#f4fff9); font-weight:600 }
+#pair-code .key-change span { font-weight:600 }
+#run-title:focus-visible, #pair-title:focus-visible { outline-offset:3px }
+@media (max-width:620px) {
+  .research-actions { justify-content:flex-start; gap:4px 16px }
+  #compare-runs .pair-table td { line-height:1.42 }
+  #compare-runs .pair-status { font-size:14px; }
+  .audit-comparison > div { font-size:13px }
+}
+@media (max-width:360px) {
+  .research-actions { gap:4px 10px }
+  .research-actions .primary-action { padding:9px; font-size:12px }
+  .research-actions .jump-link { font-size:12px }
+  .pair-pickers { gap:8px }
+  .study-bar h2 { font-size:19px }
 }

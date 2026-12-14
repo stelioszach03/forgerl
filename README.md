@@ -6,6 +6,10 @@ Inspect patches, test outcomes and routing decisions across 162 coding-agent epi
 
 [Evidence dashboard](https://stelioszach.com/demos/forgerl/) · [ForgeBench protocol](docs/forgebench/PROTOCOL.md) · [Task catalog](docs/forgebench/CATALOG.md) · [Operations](docs/forgebench/OPERATIONS.md) · [v0.1 pilot](docs/PILOT_FINDINGS.md)
 
+[Compare two repairs on one task](https://stelioszach.com/demos/forgerl/?version=v0.3-pilot1&task=edit_distance-repair-2&run=bf3d0fe898ac434ebc3e988b3d88986d&compare=272a9d1f1a6240bdba5399a7a3fca08b&file=service.py#compare-runs) · [Explore the VERIFY follow-up](https://stelioszach.com/demos/forgerl/#verification-study)
+
+Both recordings pass the original and supplemental public tests. One passes five of six hidden tests and the other passes all six. The explorer puts their final code, decisions, cost and latency side by side. Select another task or policy, then use **Copy link** to share the exact comparison. Reading recorded evidence uses no inference credits.
+
 | Research status | Evidence |
 | --- | --- |
 | Last completed benchmark | September 25, 2026 · [exposed-catalog replication / VERIFY ablation](artifacts/forgebench/exposed-replication-v1/RESULTS.md) |
@@ -73,6 +77,12 @@ The completed v0.2 held-out test summary recorded 24/30 strong-only successes, 2
 The [frozen follow-up](docs/forgebench/EXPOSED_REPLICATION_PROTOCOL.md) ran all 27 previously inspected v0.3 tasks over four requested seeds, six policies and VERIFY off/on, for 1,296 attempts. The [verified report](artifacts/forgebench/exposed-replication-v1/RESULTS.md) preserves four provider failures and $0.257867 in conservative model-use accounting. On the original primary slice, strong-only solved 131/144 attempts at $0.028803 total accounted cost, versus 128/144 at $0.036398 for fitted-Q adaptive routing. VERIFY on and off each solved 372/432 primary attempts overall. These findings **do not support a cost-quality advantage for the learned router or a broad VERIFY benefit on this exposed catalog**. They do not replace the separate prospective v0.3 pilot or establish new-task generalization.
 
 [Success-versus-cost figure](artifacts/forgebench/exposed-replication-v1/analysis/success-vs-cost.png) · [derived policy data](artifacts/forgebench/exposed-replication-v1/analysis/policy-summary.csv) · [offline analysis code](scripts/analyze_exposed_replication.py). Complete event trajectories remain private pending a separate release review; the published tables contain no prompts or patches.
+
+### Can earlier failures guide code review?
+
+The [offline verification review](artifacts/forgebench/verification-review-v1) reconstructs 428 final public passes with known grades among 432 primary VERIFY-on attempts. Of these, 58 failed hidden tests. A rule based on earlier misses on related task variants would have flagged all 58 along with 155 passing candidates. This is a retrospective workload estimate on familiar tasks. The study did not test whether reviewers would repair those failures.
+
+Run `python scripts/audit_verification.py` to recompute the [task table](artifacts/forgebench/verification-review-v1/tasks.csv) and [interactive report data](static/verification.json) using only public inputs and Python's standard library.
 
 ## Stable v0.2 suite
 

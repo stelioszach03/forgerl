@@ -8,23 +8,24 @@
       name="description"
       content="ForgeBench: recorded experiments in adaptive routing for coding agents. Inspect authored multi-file tasks, measured policy comparisons, patches and complete execution traces."
     />
-    <title>ForgeBench — Agent research · Stelios Zacharioudakis</title>
+    <title>ForgeBench | Coding agent evaluation · Stelios Zacharioudakis</title>
     <link rel="canonical" href="https://forge.stelioszach.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://forge.stelioszach.com/" />
-    <meta property="og:title" content="ForgeRL — Coding-agent evidence explorer" />
+    <meta property="og:title" content="ForgeBench | Coding agent evaluation" />
     <meta property="og:description" content="Inspect 162 recorded v0.3 pilot episodes, six routing policies, patches and test outcomes. A separate, capped live trial runs one published repair task." />
     <meta property="og:image" content="https://forge.stelioszach.com/assets/personal-logo.png" />
     <meta property="og:image:width" content="256" />
     <meta property="og:image:height" content="256" />
     <meta property="og:image:alt" content="Stelios Zacharioudakis SZ logo" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ForgeRL — Coding-agent evidence explorer" />
+    <meta name="twitter:title" content="ForgeBench | Coding agent evaluation" />
     <meta name="twitter:description" content="162 recorded pilot episodes and six routing policies, with inspectable failures and a separate capped live trial." />
     <meta name="twitter:image" content="https://forge.stelioszach.com/assets/personal-logo.png" />
     <link rel="icon" type="image/png" href="assets/personal-logo.png" />
-    <link rel="stylesheet" href="bench.css?v=0.3-explorer1" />
-    <script src="bench.js?v=0.3-explorer1" defer></script>
+    <link rel="stylesheet" href="bench.css?v=review1" />
+    <script src="study-tools.js?v=review1" defer></script>
+    <script src="bench.js?v=review1" defer></script>
     <script src="recruiter-live.js?v=1" defer></script>
   </head>
   <body>
@@ -53,36 +54,77 @@
     <main id="main" tabindex="-1">
       <section id="comparison" aria-labelledby="page-title">
         <div class="page-heading">
-          <div>
-            <p class="eyebrow">ForgeRL / Agent research</p>
-            <h1 id="page-title">Inspect the decision.<br />Check the result.</h1>
-            <p class="lede">
-              Coding-agent experiments with the source, patches and test results
-              kept together. Start with a real recorded run.
-            </p>
+          <div class="study-heading">
+            <h1 id="page-title" tabindex="-1">Coding agent benchmark</h1>
+            <p class="lede">Follow a repair from its first model call to the final hidden tests. Compare how two policies handled the same task.</p>
+            <div class="research-actions">
+              <button type="button" id="compare-example" class="primary-action" hidden>Compare repairs <span aria-hidden="true">→</span></button>
+              <a class="jump-link" href="#verification-study">Verifier results <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="publication-status">
+              <span class="status-label" id="study-status">Loading evidence</span>
+              <p id="last-run"></p>
+            </div>
           </div>
-          <div class="publication-status">
-            <span class="status-label" id="study-status">Loading evidence</span>
-            <p id="last-run">Last benchmark run: —</p>
+          <div class="walkthrough-entry" id="walkthrough-entry" hidden>
+            <div class="proof-heading"><h2>Two recorded examples</h2><span>Checks passed</span></div>
+            <table class="proof-grid">
+              <thead><tr><th scope="col">Task</th><th scope="col">Visible</th><th scope="col">Verify</th><th scope="col">Hidden</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><button type="button" id="walkthrough-repair" class="proof-button"><strong>Inspect a real repair →</strong><span id="repair-name"></span></button></th></tr>
+                <tr><th scope="row"><button type="button" id="walkthrough-miss" class="proof-button"><strong>See a verification miss →</strong><span id="miss-name"></span></button></th></tr>
+              </tbody>
+            </table>
+            <p id="walkthrough-description">Both passed the public checks. Only one passed every hidden test.</p>
           </div>
         </div>
+        <section id="compare-runs" aria-labelledby="pair-title" hidden>
+          <div class="study-bar">
+            <h2 id="pair-title" tabindex="-1">Compare two repairs</h2>
+            <div class="bar-actions">
+              <button id="copy-pair" type="button" class="jump-link">Copy link</button>
+              <button id="close-pair" type="button" class="jump-link">Close <span aria-hidden="true">×</span></button>
+            </div>
+          </div>
+          <div class="link-result" id="pair-link" role="status" hidden></div>
+          <div class="pair-pickers">
+            <label><span id="pair-task-caption">Task and seed</span><select id="pair-task"></select></label>
+            <label>Policy A<select id="pair-a"></select></label>
+            <label>Policy B<select id="pair-b"></select></label>
+          </div>
+          <p class="pair-status" id="pair-status" role="status"></p>
+          <button type="button" id="retry-pair" class="quiet-action" hidden>Retry comparison</button>
+          <div id="pair-result" hidden>
+            <div class="pair-layout">
+              <div class="pair-outcome">
+                <table class="pair-table">
+                  <caption class="sr-only">Recorded results for the same task and seed</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col" id="pair-name-a"></th><th scope="col" id="pair-name-b"></th></tr></thead>
+                  <tbody id="pair-metrics"></tbody>
+                </table>
+                <p id="pair-note" class="pair-note"></p>
+              </div>
+              <div class="code-review">
+                <div class="code-actions">
+                  <div class="file-picker"><label for="pair-file">Final source</label><select id="pair-file"></select></div>
+                  <label class="context-switch"><input type="checkbox" id="pair-context" /> Show unchanged lines</label>
+                </div>
+                <div id="pair-code-title" class="code-title"></div>
+                <div id="pair-code" role="region" aria-label="Final code differences, policy A and policy B" tabindex="0"></div>
+                <p id="pair-change" class="pair-note"></p>
+              </div>
+            </div>
+          </div>
+        </section>
         <div class="study-controls">
           <div><label for="study-select">Recorded study</label>
-            <select id="study-select"><option value="v0.3-pilot1">v0.3 transfer pilot · traces</option><option value="v0.2">v0.2 · preserved study</option></select>
+            <select id="study-select"><option value="v0.3-pilot1">v0.3 pilot</option><option value="v0.2">v0.2 study</option></select>
           </div>
-          <div id="comparison-split-control"><label for="comparison-split">Compare a sample</label>
-            <select id="comparison-split"><option value="test">Primary test</option><option value="validation">Validation</option><option value="external">Source-derived tasks</option></select>
+          <div id="comparison-split-control"><label for="comparison-split">Sample</label>
+            <select id="comparison-split"><option value="test">Primary test</option><option value="validation">Validation</option><option value="external">Source-derived</option></select>
           </div>
-          <p class="recorded-mode"><span class="mode-dot" aria-hidden="true"></span>Recorded evidence<br /><small>Browsing and replay spend no API credits.</small></p>
+          <p class="recorded-mode">Browsing replays uses no API credits.</p>
         </div>
-        <div class="walkthrough-entry" id="walkthrough-entry" hidden>
-          <div><p class="eyebrow">A quick look at the system</p><p id="walkthrough-description">Follow a real repair, then inspect a case where verification missed a failure.</p></div>
-          <div class="walkthrough-actions"><button type="button" id="walkthrough-repair" class="primary-action">Inspect a real repair <span aria-hidden="true">→</span></button><button type="button" id="walkthrough-miss" class="quiet-action">See a verification miss</button></div>
-        </div>
-        <p class="notice">Later study · September 25, 2026:
-          <a href="https://github.com/stelioszach03/forgerl/blob/main/artifacts/forgebench/exposed-replication-v1/RESULTS.md">Four-seed replication &amp; VERIFY ablation — 1,296 attempts ↗</a>.
-          This report revisits the exposed catalog; the explorer below shows the separate transfer pilot or v0.2 study.
-        </p>
         <div class="notice error" id="load-error" role="alert" hidden></div>
         <dl class="study-strip" aria-label="Study overview">
           <div>
@@ -142,8 +184,7 @@
               <div>
                 <dt>Execution</dt>
                 <dd>
-                  Recorded research results. Browsing and replay do not start
-                  inference; an optional live trial is separate.
+                  The explorer reads stored runs. The optional live trial is separate.
                 </dd>
               </div>
               <div>
@@ -157,7 +198,7 @@
             <a
               class="text-link"
               id="result-artifact"
-              href="api/forgebench"
+              href="api/forgebench" hidden
               target="_blank"
               rel="noopener"
               >Inspect result artifact <span aria-hidden="true">↗</span></a
@@ -169,7 +210,7 @@
             <p class="eyebrow">Policy comparison</p>
             <h2 id="comparison-title">Five policies. One protocol.</h2>
           </div>
-          <p class="annotation">Missing measurements remain blank.</p>
+          <p class="annotation">Scroll across for more metrics →</p>
         </div>
         <div
           class="table-scroll"
@@ -211,6 +252,51 @@
           success are different measures. “After repair” is conditional on
           repair attempts.
         </p>
+        <section id="verification-study" aria-labelledby="audit-title">
+          <div class="study-bar">
+            <div>
+              <p class="eyebrow">Separate follow-up · Four seeds</p>
+              <h2 id="audit-title">Did extra verification help?</h2>
+            </div>
+            <div class="audit-picker"><label for="audit-policy">Routing policy</label><select id="audit-policy" disabled><option value="all">All six policies</option></select></div>
+          </div>
+          <p class="audit-intro">The follow-up repeated 27 previously seen tasks in 1,296 attempts. Four provider errors count as failures. The comparison below covers the 18 primary tasks, with the same policy, task and requested seed on both sides.</p>
+          <div id="audit-error" role="status" hidden></div>
+          <div id="audit-result" hidden>
+            <div class="audit-comparison" id="audit-score" aria-live="polite" aria-atomic="true"></div>
+            <p id="audit-delta"></p>
+            <details class="audit-details">
+              <summary>Which failures did VERIFY miss?</summary>
+              <div class="audit-columns">
+                <div>
+                  <h3>Misses by task family</h3>
+                  <p id="audit-scope"></p>
+                  <div id="audit-families"></div>
+                </div>
+                <div>
+                  <h3>Could earlier failures guide review?</h3>
+                  <p>Compare which later candidates each rule would flag after a public pass. All six policies are included.</p>
+                  <label>Review rule<select id="review-rule">
+                    <option value="siblings">Earlier misses on related tasks</option>
+                    <option value="same">Earlier misses on the same task</option>
+                    <option value="all">Review every candidate</option>
+                    <option value="none">Trust every public pass</option>
+                  </select></label>
+                  <div id="review-result" aria-live="polite"></div>
+                </div>
+              </div>
+              <p class="audit-limit">This retrospective analysis uses an exposed catalog. A review flag does not fix a patch. These results do not show how a verifier would perform on a new repository.</p>
+              <div class="audit-links">
+                <a href="https://github.com/stelioszach03/forgerl/tree/main/artifacts/forgebench/verification-review-v1">Method and task results ↗</a>
+                <a href="verification.json?v=review1" download="forgebench-verification.json">Download audit JSON ↓</a>
+              </div>
+            </details>
+          </div>
+          <p class="extension-study">
+          <a href="https://github.com/stelioszach03/forgerl/blob/main/artifacts/forgebench/exposed-replication-v1/RESULTS.md">Four-seed replication and VERIFY ablation ↗</a>
+          <span>September 25, 2026 · Aggregate results only</span>
+          </p>
+        </section>
       </section>
 
       <section
@@ -260,9 +346,9 @@
         </form>
         <div class="task-workspace">
           <aside class="task-sidebar" aria-label="Task selection">
-            <p class="list-count" id="filtered-count" role="status">
+            <div class="task-list-heading"><p class="list-count" id="filtered-count" role="status">
               Loading tasks…
-            </p>
+            </p><button type="button" id="clear-filters" class="jump-link" hidden>Clear filters</button></div>
             <div class="task-list" id="task-list">
               <p class="empty-copy">Loading the task catalog…</p>
             </div>
@@ -275,7 +361,7 @@
             <div class="detail-heading">
               <div>
                 <p class="eyebrow" id="task-context">Task brief</p>
-                <h3 id="task-title">Select an authored task</h3>
+                <h3 id="task-title" tabindex="-1">Select an authored task</h3>
               </div>
               <span class="status-label" id="task-split">—</span>
             </div>
@@ -286,6 +372,7 @@
               <h4>Success criterion</h4>
               <p id="task-criterion">—</p>
             </div>
+            <button class="jump-link" id="inspect-selected" type="button" hidden>Inspect recorded run ↓</button>
             <div class="file-toolbar">
               <label for="source-file">Starting repository</label
               ><select id="source-file" disabled>
@@ -314,11 +401,18 @@ No source loaded.</pre
             </details>
           </section>
         </div>
-        <section class="run-workspace" aria-labelledby="run-title">
+        <section class="run-workspace" id="recorded-run" aria-labelledby="run-title">
+          <div class="run-nav">
+            <button type="button" class="jump-link" id="back-to-task">↑ Task and source</button>
+            <button type="button" class="jump-link" id="compare-selected" hidden>Compare policies</button>
+            <button type="button" class="jump-link" id="copy-run" hidden disabled>Copy run link</button>
+            <button type="button" class="jump-link" id="other-example" hidden></button>
+          </div>
+          <div class="link-result" id="run-link" role="status" hidden></div>
           <div class="run-heading">
             <div>
               <p class="eyebrow">Stored execution</p>
-              <h3 id="run-title">Inspect a recorded trajectory</h3>
+              <h3 id="run-title" tabindex="-1">Inspect a recorded trajectory</h3>
               <p id="run-caption">
                 Select a task to see its available experiment runs.
               </p>
@@ -352,6 +446,7 @@ No source loaded.</pre
             </dl>
           </div>
           <div id="run-error" class="notice error" role="alert" hidden></div>
+          <button id="retry-run" type="button" class="recorded-next" hidden>Retry loading this recording</button>
           <p id="run-context" class="notice" role="status" hidden></p>
           <button
             id="next-recorded-seed"
@@ -372,7 +467,7 @@ No source loaded.</pre
               aria-selected="true"
               data-panel="trajectory"
             >
-              Trajectory <span id="event-count">0</span></button
+              Trace <span id="event-count">0</span></button
             ><button
               type="button"
               role="tab"
@@ -392,7 +487,7 @@ No source loaded.</pre
               tabindex="-1"
               data-panel="tests"
             >
-              Test outcomes</button
+              Tests</button
             ><button
               type="button"
               role="tab"
@@ -402,7 +497,7 @@ No source loaded.</pre
               tabindex="-1"
               data-panel="files"
             >
-              Final files</button
+              Files</button
             ><button
               type="button"
               role="tab"
@@ -412,7 +507,7 @@ No source loaded.</pre
               tabindex="-1"
               data-panel="metrics"
             >
-              All metrics
+              Metrics
             </button>
           </div>
           <section
@@ -446,7 +541,7 @@ No source loaded.</pre
           >
             <pre
               class="diff-code"
-              id="run-patch"
+              id="run-patch" tabindex="0"
               aria-label="Recorded unified patch"
             >
 No recorded patch selected.</pre

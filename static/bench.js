@@ -183,6 +183,7 @@
     loadRequest: 0,
     version: resolveVersion(new URL(window.location.href).searchParams),
     comparisonSplit: "test",
+    panel: "trajectory",
     replayCursor: null,
     replayTimer: null,
   };
@@ -210,6 +211,26 @@
       );
     return response.json();
   }
+  const toPanel = value => ["trajectory","patch","tests","files","metrics"].includes(value) ? value : "trajectory";
+
+  function runAddress(id, panel = state.panel) {
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.searchParams.set("version", state.version);
+    url.searchParams.set("task", state.task.id);
+    if (id) url.searchParams.set("run", id);
+    url.searchParams.set("tab", toPanel(panel));
+    url.hash = "recorded-run";
+    return url;
+  }
+
+  function writeRunAddress() {
+    if (state.run) history.replaceState({}, "", runAddress($("run-select").value));
+  }
+
+  const studies = window.ForgeStudy?.({
+    state, base, request, node, policyName, stateOf, ratio, duration, money, validId, list, goTo,
+  });
+
   function status(id, label, className = "") {
     $(id).textContent = label;
     $(id).className = `status-label ${className}`;
@@ -239,7 +260,18 @@
   }
   function showBenchmark(benchmark) {
     state.benchmark = record(benchmark);
-    $("result-artifact").href = apiURL("");
+    const artifact = $("result-artifact");
+    artifact.hidden=benchmark.status==="unavailable";
+    artifact.href = apiURL("");
+    if (state.version === "v0.2") {
+      artifact.download = "forgebench-v0.2.json";
+      artifact.removeAttribute("target");
+      artifact.textContent = "Download result JSON ↓";
+    } else {
+      artifact.removeAttribute("download");
+      artifact.target = "_blank";
+      artifact.textContent = "Inspect result artifact ↗";
+    }
     const summary = comparisonRows(),
       coverage = record(benchmark.coverage),
       provenance = record(benchmark.provenance);
@@ -262,7 +294,7 @@
           ? "measured"
           : "",
     );
-    setText("last-run", `Last benchmark run: ${date(benchmark.generated_at)}`);
+    setText("last-run", benchmark.generated_at ? date(benchmark.generated_at) : "Last benchmark run: "+date(null));
     setText(
       "study-version",
       typeof benchmark.version === "string" ? benchmark.version : "—",
@@ -358,7 +390,32 @@
     $("verify-column").hidden = state.version !== "v0.3-pilot1";
     $("comparison-split-control").hidden = state.version !== "v0.3-pilot1";
     const walkthroughs = record(benchmark.walkthroughs);
-    $("walkthrough-entry").hidden = !walkthroughs.repair || !walkthroughs.verification_miss;
+    const examples = [["repair",walkthroughs.repair],["miss",walkthroughs.verification_miss]].map(([key,target]) =>
+      [key, list(benchmark.runs).find(run => run.id === target?.run_id && run.task_id === target?.task_id)]);
+    $("walkthrough-entry").hidden = examples.some(([,run]) => !run);
+    if (!$("walkthrough-entry").hidden) {
+      for (const [key,run] of examples) {
+        const row = $("walkthrough-"+key).closest("tr");
+        row.querySelectorAll("td").forEach(cell => cell.remove());
+        setText(key+"-name", run.task_title || run.task_id);
+        for (const prefix of ["public","verification","heldout"]) {
+          const passed = run[prefix+"_passed"], total = run[prefix+"_total"];
+          const value = ratio(passed,total);
+          const cell = node("td", value.replaceAll(" ",""));
+          if(numeric(total) && total>0 && numeric(passed)) {
+            cell.className = passed===total ? "proof-pass" : "proof-fail";
+            const bar = node("span",null,"proof-blocks");
+            bar.setAttribute("aria-hidden","true");
+            for(let i=0; i<Math.min(total,12); i++) bar.append(node("i",null,i<passed?"ok":"missed"));
+            if(total<=12)cell.append(bar);
+          }
+          row.append(cell);
+        }
+      }
+      const passed = (run,prefix) => numeric(run[prefix+"_total"]) && run[prefix+"_total"]>0 && run[prefix+"_passed"]===run[prefix+"_total"];
+      const bothPublic = examples.every(([,run]) => passed(run,"public") && passed(run,"verification"));
+      $("walkthrough-description").hidden = !(bothPublic && passed(examples[0][1],"heldout") && examples[1][1].heldout_passed<examples[1][1].heldout_total);
+    }
     if (numeric(coverage.evaluated_unique_tasks))
       coverageParts.push(
         `${count(coverage.evaluated_unique_tasks)} unique tasks evaluated.`,
@@ -524,7 +581,7 @@
       ),
     );
     const left = width < 420 ? 48 : 63,
-      right = width - 23,
+      right = width - 32,
       top = 25,
       bottom = 231;
     const maxCost =
@@ -546,13 +603,14 @@
         ),
       );
     }
-    for (let i = 0; i <= 4; i++) {
-      const x = left + ((right - left) * i) / 4;
+    const costTicks = width < 360 ? 3 : 4;
+    for (let i = 0; i <= costTicks; i++) {
+      const x = left + ((right - left) * i) / costTicks;
       svg.append(
         svgNode(
           "text",
           { x, y: bottom + 21, "text-anchor": "middle", class: "chart-tick" },
-          money((maxCost * i) / 4),
+          money((maxCost * i) / costTicks),
         ),
       );
     }
@@ -576,9 +634,18 @@
         width < 420 ? "Cost / task · USD" : "Mean accounted cost / task · USD",
       ),
     );
-    for (const row of eligible) {
-      const x = left + ((right - left) * row.mean_cost_usd) / maxCost,
-        y = bottom - (bottom - top) * row.solve_rate;
+    // Keep dots at their measured coordinates and spread the numbered labels in cost order.
+    const points = eligible.map((row) => ({
+      row,
+      x: left + ((right - left) * row.mean_cost_usd) / maxCost,
+      y: bottom - (bottom - top) * row.solve_rate,
+    }));
+    const ordered = [...points].sort((a, b) => a.x - b.x);
+    const freeWidth = right - left - (ordered.length - 1) * 27;
+    const labelY = Math.min(bottom - 14, Math.max(...points.map((p) => p.y)) + 34);
+    for (const p of points) {
+      const { row, x, y } = p;
+      const labelX = left + ordered.indexOf(p) * 27 + freeWidth * (x - left) / (right - left);
       const point = svgNode("g", {
         class: "chart-point-group",
         tabindex: "0",
@@ -591,9 +658,11 @@
           {},
           `${row.label} · ${percent(row.solve_rate)} · ${money(row.mean_cost_usd)}`,
         ),
-        svgNode("circle", { cx: x, cy: y, r: 16, class: "point-ring" }),
-        svgNode("circle", { cx: x, cy: y, r: 11, class: "chart-point" }),
-        svgNode("text", { x, y, class: "chart-point-label" }, row.index),
+        svgNode("line", { x1: x, y1: y, x2: labelX, y2: labelY, stroke: "var(--muted)" }),
+        svgNode("circle", { cx: x, cy: y, r: 3, fill: "var(--accent)" }),
+        svgNode("circle", { cx: labelX, cy: labelY, r: 14, class: "point-ring" }),
+        svgNode("circle", { cx: labelX, cy: labelY, r: 11, class: "chart-point" }),
+        svgNode("text", { x: labelX, y: labelY, class: "chart-point-label" }, row.index),
       );
       svg.append(point);
       const item = node("li");
@@ -606,7 +675,7 @@
     container.append(svg);
     setText(
       "chart-caption",
-      "Each point is a recorded policy mean. Coincident points can overlap; the table retains every value. Costs include reported charges or conservative reservations, not credit-purchase fees.",
+      "Dots show recorded policy means. Lines connect each dot to its policy number. Costs include reported charges or conservative reservations, not credit-purchase fees.",
     );
   }
   function populateCatalog(tasks) {
@@ -641,7 +710,7 @@
       );
     renderTaskList();
     const query = new URL(window.location.href).searchParams,
-      requested = query.get("task");
+      requested = query.get("task") || list(state.benchmark?.runs).find(r => r.id === query.get("run"))?.task_id;
     const initial =
       state.tasks.find((task) => task.id === requested) ||
       state.tasks.find(
@@ -649,7 +718,7 @@
       ) ||
       state.tasks.find((task) => task.split === "test") ||
       state.tasks[0];
-    if (initial) selectTask(initial.id, query.get("run"));
+    if (initial) return selectTask(initial.id, query.get("run"), true);
     else setText("task-title", "No task catalog is available");
   }
   function filteredTasks() {
@@ -676,6 +745,12 @@
   }
   function renderTaskList() {
     const tasks = filteredTasks();
+    $("clear-filters").hidden = !$("task-search").value && !$("category-filter").value && !$("split-filter").value;
+    const visible = tasks.some(task => task.id===state.task?.id);
+    document.querySelector(".task-detail").hidden = !visible;
+    $("recorded-run").hidden = !visible;
+    if(!visible) stopReplay();
+    if(!visible && tasks.length) announce("Select a matching task to inspect its recorded result.");
     setText(
       "filtered-count",
       `${count(tasks.length)} of ${count(state.tasks.length)} tasks`,
@@ -700,16 +775,33 @@
           `${CATEGORIES[task.category] || readable(task.category)} · ${SPLITS[task.split] || readable(task.split)}`,
         ),
       );
-      button.addEventListener("click", () => selectTask(task.id));
+      button.addEventListener("click", () => {
+        selectTask(task.id);
+        if (window.matchMedia?.("(max-width:620px)").matches) goTo("task-title");
+      });
       container.append(button);
     }
   }
-  async function selectTask(id, requestedRun = null) {
+  async function selectTask(id, requestedRun = null, restoring = false) {
     if (!validId(id)) return;
     const requestNumber = ++state.taskRequest;
+    if (!restoring) {
+      studies?.resetComparison();
+      selectPanel("trajectory");
+      const link = new URL(window.location.href);
+      link.searchParams.set("task", id);
+      for (const key of ["run","compare","file","context","tab"]) link.searchParams.delete(key);
+      link.hash = "explorer";
+      history.replaceState({}, "", link);
+    }
     ++state.runRequest;
     state.run = null;
     state.task = state.tasks.find((task) => task.id === id) || { id };
+    document.querySelector(".task-detail").hidden = false;
+    $("recorded-run").hidden = false;
+    $("run-select").disabled = true;
+    $("run-select").replaceChildren(new Option("Loading runs…",""));
+    $("inspect-selected").hidden = true;
     for (const button of document.querySelectorAll(".task-option"))
       button.setAttribute("aria-current", String(button.dataset.taskId === id));
     document.querySelector(".task-detail").setAttribute("aria-busy", "true");
@@ -718,16 +810,14 @@
     try {
       const task = await request(`/tasks/${encodeURIComponent(id)}`);
       if (requestNumber !== state.taskRequest) return;
+      if (task?.id !== id) throw new Error("The requested task was not found.");
       state.task = task;
       showTask(task);
-      populateRuns(task.id, requestedRun);
       announce(`Task selected: ${task.title}.`);
-      const url = new URL(window.location.href);
-      url.searchParams.set("task", id);
-      url.searchParams.delete("run");
-      history.replaceState({}, "", url);
+      await populateRuns(task.id, requestedRun);
     } catch (error) {
       if (requestNumber !== state.taskRequest) return;
+      $("run-select").replaceChildren(new Option("Task unavailable",""));
       setText(
         "task-description",
         "The task details could not be loaded. Select the task again to retry.",
@@ -813,7 +903,7 @@
     runs.forEach((run) =>
       select.append(
         new Option(
-          `${run.phase === "train" ? "Training exploration" : policyName(run.policy)} · ${stateOf(run).label}${numeric(run.study_seed ?? run.seed) ? ` · study seed ${run.study_seed ?? run.seed}` : ""} · ${run.id.slice(0, 8)}`,
+            `${run.phase === "train" ? "Training exploration" : policyName(run.policy)} · ${stateOf(run).label}${numeric(run.study_seed ?? run.seed) && state.version!=="v0.3-pilot1" ? ` · study seed ${run.study_seed ?? run.seed}` : ""}`,
           run.id,
         ),
       ),
@@ -823,13 +913,21 @@
       runs.find((run) => run.policy === "adaptive") ||
       runs[0];
     select.value = selected.id;
-    selectRun(selected.id);
+    $("inspect-selected").hidden = false;
+    $("inspect-selected").textContent = "Inspect recorded run ↓";
+    // Loading a task does not navigate away from its own link.
+    return selectRun(selected.id, true);
   }
   function clearRun(message) {
     stopReplay();
     state.replayCursor = null;
     $("replay-controls").hidden = true;
     state.run = null;
+    $("other-example").hidden = true;
+    $("compare-selected").hidden = true;
+    $("copy-run").disabled = true;
+    $("run-link").hidden = true;
+    $("retry-run").hidden = true;
     $("run-context").hidden = true;
     $("next-recorded-seed").hidden = true;
     status("run-status", "Not evaluated");
@@ -860,30 +958,35 @@
       "Every displayed event comes from the selected stored artifact.",
     );
   }
-  async function selectRun(id) {
+  async function selectRun(id, restoring = false) {
     if (!validId(id)) return;
     const number = ++state.runRequest,
       taskId = state.task?.id;
     clearRun("Loading the stored run…");
     status("run-status", "Loading artifact");
+    $("retry-run").hidden=true;
     try {
       const run = await request(`/runs/${encodeURIComponent(id)}`);
       if (number !== state.runRequest || taskId !== state.task?.id) return;
-      if (run.task_id && run.task_id !== taskId)
+      if ((run.id && run.id !== id) || (run.task_id && run.task_id !== taskId))
         throw new Error("The stored run does not match this task.");
       state.run = run;
       showRun(run, id);
       announce(
         `Recorded run selected: ${policyName(run.policy)}. ${stateOf(run).label}.`,
       );
-      const url = new URL(window.location.href);
-      url.searchParams.set("task", taskId);
-      url.searchParams.set("run", id);
-      history.replaceState({}, "", url);
+      $("copy-run").disabled = false;
+      studies?.runReady(id);
+      if (!restoring) {
+        studies?.resetComparison();
+        writeRunAddress();
+      }
     } catch (error) {
       if (number !== state.runRequest) return;
       clearRun("The recorded run could not be loaded. Select a run to retry.");
       status("run-status", "Artifact unavailable", "unavailable");
+      $("retry-run").hidden=false;
+      $("retry-run").onclick=()=>selectRun(id);
       setText("run-error", error.message);
       $("run-error").hidden = false;
     }
@@ -940,13 +1043,21 @@
       };
     } else $("next-recorded-seed").onclick = null;
     status("run-status", result.label, result.className);
+    const examples = state.benchmark?.walkthroughs;
+    const isRepair = examples?.repair?.run_id===id;
+    const isMiss = examples?.verification_miss?.run_id===id;
+    $("other-example").hidden = !isRepair && !isMiss;
+    $("other-example").textContent = isRepair ? "Verification miss →" : "Solved repair →";
+    $("other-example").onclick = () => walkthrough(isRepair ? "verification_miss" : "repair");
+    $("run-patch").scrollTop = 0;
+    $("trajectory").scrollTop = 0;
     setText(
       "run-title",
       `${policyName(run.policy)} / ${state.task?.title || run.task_title || run.task_id}`,
     );
     setText(
       "run-caption",
-      `${run.split === "train" ? "Training rollout; excluded from leaderboard. " : ""}Stored artifact ${id}${numeric(run.seed) ? ` · Seed ${run.seed}` : ""} · ${date(run.created_at || run.started_at)}${run.stop_reason ? ` · ${readable(run.stop_reason)}` : ""}`,
+      `${run.split === "train" ? "Training rollout; excluded from leaderboard. " : ""}${date(run.created_at || run.started_at)}${numeric(run.seed) ? ` · Seed ${run.seed}` : ""}${run.stop_reason ? ` · ${readable(run.stop_reason)}` : ""}`,
     );
     definition("run-metrics", [
       [
@@ -1043,10 +1154,15 @@
       `Run ${id}${models.length ? ` · ${models.join(" → ")}` : ""}${run.token_accounting_complete === false || run.tokens_complete === false ? " · Token accounting incomplete." : ""}`,
     );
     $("run-json").href = apiURL(`/runs/${encodeURIComponent(id)}`);
+    $("run-json").download = "forgebench-" + id + ".json";
+    $("run-json").removeAttribute("target");
+    $("run-json").textContent = "Download run JSON ↓";
     $("run-json").hidden = false;
     $("run-patch-download").href = apiURL(
       `/runs/${encodeURIComponent(id)}/patch`,
     );
+    $("run-patch-download").download = "forgebench-" + id + ".patch";
+    $("run-patch-download").textContent = "Download patch ↓";
     $("run-patch-download").hidden = false;
   }
   function renderEvents(events) {
@@ -1235,6 +1351,9 @@
     }
   }
   function selectPanel(name, focus = false) {
+    state.panel = toPanel(name);
+    name = state.panel;
+    if (name!=="trajectory") stopReplay();
     for (const tab of document.querySelectorAll(".inspector-tabs [role=tab]")) {
       const selected = tab.dataset.panel === name;
       tab.setAttribute("aria-selected", String(selected));
@@ -1257,6 +1376,12 @@
       item.hidden = n > state.replayCursor;
       item.classList.toggle("replay-current", n === state.replayCursor);
     }
+    const current = $("trajectory").children[state.replayCursor];
+    if(current) {
+      const pane = $("trajectory");
+      const offset = current.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+      if(offset < 0 || offset+current.offsetHeight > pane.clientHeight) pane.scrollTop += offset;
+    }
     $("replay-step").value = String(state.replayCursor + 1);
     setText("replay-position", `${state.replayCursor + 1} / ${events.length}`);
     setText("replay-status", `Recorded playback: ${events[state.replayCursor].title || readable(events[state.replayCursor].kind)}. No inference is running.`);
@@ -1268,6 +1393,7 @@
     const events = list(state.run?.events);
     if (!events.length) return;
     replayAt(state.replayCursor === null || state.replayCursor >= events.length - 1 ? 0 : state.replayCursor);
+    if(events.length===1) return;
     setText("replay-play", "Pause playback");
     state.replayTimer = window.setInterval(() => replayAt(state.replayCursor + 1), 1400);
   });
@@ -1275,10 +1401,32 @@
   $("replay-step").addEventListener("input", () => { stopReplay(); replayAt(Number($("replay-step").value) - 1); });
   $("replay-all").addEventListener("click", () => {
     stopReplay(); state.replayCursor = null;
+    $("replay-step").value="1"; $("trajectory").scrollTop = 0;
     for (const item of $("trajectory").children) { item.hidden = false; item.classList.remove("replay-current"); }
     setText("replay-position", `all ${count(list(state.run?.events).length)} events`);
     setText("replay-status", "All recorded events shown. No model request.");
     $("replay-next").disabled = false;
+  });
+  function goTo(id,focus=id) {
+    $(id).scrollIntoView?.({behavior:"instant",block:"start"});
+    $(focus).focus({preventScroll:true});
+  }
+  $("clear-filters").addEventListener("click",()=>{
+    for (const id of ["task-search","category-filter","split-filter"]) $(id).value="";
+    renderTaskList(); $("task-search").focus();
+  });
+  $("inspect-selected").addEventListener("click",()=>{
+    writeRunAddress();
+    goTo("recorded-run","run-title");
+  });
+  $("back-to-task").addEventListener("click",()=>{
+    const link=new URL(window.location.href);
+    link.hash="task-title";
+    history.replaceState({}, "", link);
+    goTo("task-title");
+  });
+  $("copy-run").addEventListener("click",()=>{
+    if(state.run) studies?.copy(runAddress($("run-select").value), "run-link");
   });
   async function walkthrough(kind) {
     const target = record(record(state.benchmark?.walkthroughs)[kind]);
@@ -1286,20 +1434,25 @@
     $("task-search").value = ""; $("category-filter").value = ""; $("split-filter").value = "";
     renderTaskList();
     await selectTask(target.task_id, target.run_id);
+    if(state.task?.id!==target.task_id || (state.run && $("run-select").value!==target.run_id)) return;
+    if($("run-select").disabled){goTo("task-title");return;}
     selectPanel(kind === "verification_miss" ? "tests" : "patch");
-    $("run-title").scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    writeRunAddress();
+    goTo("recorded-run","run-title");
   }
   $("walkthrough-repair").addEventListener("click", () => walkthrough("repair"));
   $("walkthrough-miss").addEventListener("click", () => walkthrough("verification_miss"));
   $("comparison-split").addEventListener("change", () => {
     state.comparisonSplit = $("comparison-split").value;
+    if (!state.benchmark) return;
     showBenchmark(state.benchmark);
     announce(`Comparison sample: ${$("comparison-split").selectedOptions[0].textContent}.`);
   });
   $("study-select").addEventListener("change", () => {
     const url = new URL(window.location.href);
     url.searchParams.set("version", $("study-select").value);
-    url.searchParams.delete("task"); url.searchParams.delete("run");
+    for (const k of ["task","run","tab","compare","file","context"]) url.searchParams.delete(k);
+    url.hash="comparison";
     history.replaceState({}, "", url);
     init($("study-select").value);
   });
@@ -1328,7 +1481,10 @@
   );
   const tabs = [...document.querySelectorAll(".inspector-tabs [role=tab]")];
   tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => selectPanel(tab.dataset.panel));
+    tab.addEventListener("click", () => {
+      selectPanel(tab.dataset.panel);
+      writeRunAddress();
+    });
     tab.addEventListener("keydown", (event) => {
       const next =
         event.key === "ArrowRight"
@@ -1343,15 +1499,26 @@
       if (next !== null) {
         event.preventDefault();
         selectPanel(tabs[next].dataset.panel, true);
+        writeRunAddress();
       }
     });
   });
   async function init(version = state.version) {
     const generation = ++state.loadRequest;
+    const initial = new URL(window.location.href);
+    studies?.reset();
+    selectPanel("trajectory");
     ++state.taskRequest; ++state.runRequest;
     state.version = version; state.comparisonSplit = "test";
     POLICIES = version === "v0.3-pilot1" ? PILOT_POLICIES : V2_POLICIES;
     state.task = null; state.tasks = []; state.benchmark = null;
+    $("walkthrough-entry").hidden=true;
+    $("catalog-count").textContent="Loading…";
+    $("task-list").replaceChildren(node("p","Loading the task catalog…","empty-copy"));
+    $("result-artifact").hidden=true;
+    $("study-status").textContent="Loading evidence";
+    $("recorded-run").hidden=true;
+    document.querySelector(".task-detail").hidden=true;
     clearRun("Loading this study’s recorded evidence…");
     $("study-select").value = version; $("comparison-split").value = "test";
     $("task-search").value = ""; $("category-filter").value = "";
@@ -1371,14 +1538,40 @@
         "The results service could not be reached. No success or cost measurements can be shown.",
       );
     }
-    if (results[1].status === "fulfilled")
-      populateCatalog(results[1].value.tasks);
-    else {
+    if (results[1].status === "fulfilled") {
+      const expectedTask = state.taskRequest + 1;
+      studies?.catalogReady();
+      await populateCatalog(results[1].value.tasks);
+      if (generation !== state.loadRequest || expectedTask !== state.taskRequest) return;
+      // The task and recording panel are hidden during boot. Restore anchors only
+      // after the final content exists, not at the browser's initial hash jump.
+      const params = initial.searchParams;
+      const run = params.get("run");
+      const direct = initial.hash === "#recorded-run" || (!initial.hash && run);
+      const tab = params.get("tab") || (run && run===state.benchmark?.walkthroughs?.verification_miss?.run_id
+        ? "tests" : run && run===state.benchmark?.walkthroughs?.repair?.run_id ? "patch" : "trajectory");
+      selectPanel(tab);
+      if (initial.hash === "#compare-runs" && studies) {
+        studies.restore(initial);
+      } else if (direct && !$("recorded-run").hidden) {
+        if (run && run !== $("run-select").value) {
+          setText("run-error","That recording is unavailable for this task. Showing the default run.");
+          $("run-error").hidden=false;
+        }
+        goTo("recorded-run","run-title");
+      } else if (initial.hash === "#task-title" && state.task) {
+        goTo("task-title");
+      } else if (["#explorer","#protocol","#verification-study"].includes(initial.hash)) {
+        $(initial.hash.slice(1)).scrollIntoView?.({behavior:"instant",block:"start"});
+      }
+    } else {
       setText(
         "task-list",
         "The task catalog could not be loaded. Reload the page to retry.",
       );
       setText("filtered-count", "Catalog unavailable");
+      $("walkthrough-entry").hidden=true;
+      setText("catalog-count", "Unavailable");
       setText("catalog-summary", "Catalog unavailable");
       setText("task-title", "Task catalog unavailable");
     }
