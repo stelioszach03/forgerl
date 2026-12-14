@@ -1,0 +1,3557 @@
+[
+  {
+    "id": "quoted-decode",
+    "family": "quoted",
+    "prompt": "Input is one pipe-delimited line. Each field is unquoted without quotes or pipes, or entirely double-quoted with literal quotes doubled. Quoted pipes are data. Empty fields count, including the single empty field of a blank line. Return decoded field strings in order. Remove wrapping quotes and collapse doubled quotes inside. Preserve spaces.",
+    "files": {
+      "service.py": "def solve(data):\n    result = []\n    for token in fields(data):\n        if token.startswith('\"'):\n            token = token[1:-1]\n        result.append(token)\n    return result\n",
+      "helpers.py": "def fields(line):\n    parts = []\n    value = \"\"\n    inside = False\n    for char in line:\n        if char == '\"':\n            inside = not inside\n            value += char\n        elif char == \"|\" and not inside:\n            parts.append(value)\n            value = \"\"\n        else:\n            value += char\n    return parts + [value]\n"
+    },
+    "visible": [
+      {
+        "input": "a|\"b|c\"|\"say \"\"ok\"\"\"",
+        "expected": [
+          "a",
+          "b|c",
+          "say \"ok\""
+        ]
+      },
+      {
+        "input": "| a |",
+        "expected": [
+          "",
+          " a ",
+          ""
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": "",
+        "expected": [
+          ""
+        ]
+      },
+      {
+        "input": "\"\"",
+        "expected": [
+          ""
+        ]
+      },
+      {
+        "input": "\"\"\"\"",
+        "expected": [
+          "\""
+        ]
+      },
+      {
+        "input": "\"a\"\"b\"|\"\"|z",
+        "expected": [
+          "a\"b",
+          "",
+          "z"
+        ]
+      },
+      {
+        "input": "||\" x \"|",
+        "expected": [
+          "",
+          "",
+          " x ",
+          ""
+        ]
+      },
+      {
+        "input": "\"||\"\"x\"\"\"",
+        "expected": [
+          "||\"x\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quoted-missing",
+    "family": "quoted",
+    "prompt": "Input is one pipe-delimited line. Each field is unquoted without quotes or pipes, or entirely double-quoted with literal quotes doubled. Quoted pipes are data. Empty fields count, including the single empty field of a blank line. Return zero-based indexes of missing fields. Only an unquoted empty string or unquoted NA counts. Comparison is exact.",
+    "files": {
+      "service.py": "def solve(data):\n    result = []\n    for i, token in enumerate(fields(data)):\n        if token.strip('\"') in (\"\", \"NA\"):\n            result.append(i)\n    return result\n",
+      "helpers.py": "def fields(line):\n    parts = []\n    value = \"\"\n    inside = False\n    for char in line:\n        if char == '\"':\n            inside = not inside\n            value += char\n        elif char == \"|\" and not inside:\n            parts.append(value)\n            value = \"\"\n        else:\n            value += char\n    return parts + [value]\n"
+    },
+    "visible": [
+      {
+        "input": "\"NA\"||NA|\"\"",
+        "expected": [
+          1,
+          2
+        ]
+      },
+      {
+        "input": "a|NA| ",
+        "expected": [
+          1
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": "",
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": "||",
+        "expected": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "input": "\"NA\"",
+        "expected": []
+      },
+      {
+        "input": " NA |na|NA",
+        "expected": [
+          2
+        ]
+      },
+      {
+        "input": "\"a|b\"|\"\"|x|",
+        "expected": [
+          3
+        ]
+      },
+      {
+        "input": "\"NA\"\"NA\"||NA",
+        "expected": [
+          1,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quoted-offsets",
+    "family": "quoted",
+    "prompt": "Input is one pipe-delimited line. Each field is unquoted without quotes or pipes, or entirely double-quoted with literal quotes doubled. Quoted pipes are data. Empty fields count, including the single empty field of a blank line. Return each raw field's zero-based starting character index in order. Count wrapping and doubled quotes.",
+    "files": {
+      "service.py": "def solve(data):\n    starts = []\n    pos = 0\n    for token in fields(data):\n        starts.append(pos)\n        pos += len(token.strip('\"')) + 1\n    return starts\n",
+      "helpers.py": "def fields(line):\n    parts = []\n    value = \"\"\n    inside = False\n    for char in line:\n        if char == '\"':\n            inside = not inside\n            value += char\n        elif char == \"|\" and not inside:\n            parts.append(value)\n            value = \"\"\n        else:\n            value += char\n    return parts + [value]\n"
+    },
+    "visible": [
+      {
+        "input": "\"a|b\"|c",
+        "expected": [
+          0,
+          6
+        ]
+      },
+      {
+        "input": "a||b",
+        "expected": [
+          0,
+          2,
+          3
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": "",
+        "expected": [
+          0
+        ]
+      },
+      {
+        "input": "|",
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": "\"\"|\"\"|",
+        "expected": [
+          0,
+          3,
+          6
+        ]
+      },
+      {
+        "input": "\"a\"\"b\"|x|y",
+        "expected": [
+          0,
+          7,
+          9
+        ]
+      },
+      {
+        "input": "λ|\"π\"|β",
+        "expected": [
+          0,
+          2,
+          6
+        ]
+      },
+      {
+        "input": "\"\"\"\"|||",
+        "expected": [
+          0,
+          5,
+          6,
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ragged-transpose",
+    "family": "ragged",
+    "prompt": "Input is a list of rows of integers or nulls, possibly unequal in length. Return columns in index order up to the widest row. Preserve row order. Use the string NA only for absent positions.",
+    "files": {
+      "service.py": "def solve(data):\n    result = []\n    for j in range(width(data)):\n        result.append([row[j] if j < len(row) and row[j] else \"NA\" for row in data])\n    return result\n",
+      "helpers.py": "def width(rows):\n    largest = 0\n    for row in rows:\n        largest = max(largest, len(row))\n    return largest\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            0,
+            1
+          ],
+          [
+            null
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            null
+          ],
+          [
+            1,
+            "NA"
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            3
+          ]
+        ],
+        "expected": [
+          [
+            "NA",
+            3
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            null
+          ]
+        ],
+        "expected": [
+          [
+            null
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [],
+          [
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            "NA",
+            2
+          ],
+          [
+            "NA",
+            "NA",
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            2,
+            null
+          ],
+          [
+            -1
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            -1
+          ],
+          [
+            null,
+            "NA"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ragged-profile",
+    "family": "ragged",
+    "prompt": "For each column of a ragged list of integer or null rows, return [absent positions, explicit nulls, non-null values]. Include all column indexes below the widest row's length, in order.",
+    "files": {
+      "service.py": "def solve(data):\n    result = []\n    for j in range(width(data)):\n        present = [r[j] for r in data if len(r) > j]\n        nulls = present.count(None)\n        result.append([len(data) - len(present), nulls, len(data) - nulls])\n    return result\n",
+      "helpers.py": "def width(rows):\n    largest = 0\n    for row in rows:\n        largest = max(largest, len(row))\n    return largest\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            3
+          ],
+          [],
+          [
+            0,
+            null
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            null
+          ],
+          [
+            4
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            null,
+            null
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          [],
+          [
+            1
+          ]
+        ],
+        "expected": [
+          [
+            2,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            4
+          ],
+          [
+            5
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            null
+          ],
+          [],
+          [
+            null
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            3,
+            0
+          ],
+          [
+            -2,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ragged-compact",
+    "family": "ragged",
+    "prompt": "Input is a ragged table of integer or null rows. Drop columns containing no non-null value anywhere. Return all rows in order, padding absent retained cells with null. Preserve column order.",
+    "files": {
+      "service.py": "def solve(data):\n    keep = []\n    for j in range(width(data)):\n        if any(j < len(r) and r[j] for r in data):\n            keep.append(j)\n    return [[r[j] if j < len(r) else None for j in keep] for r in data]\n",
+      "helpers.py": "def width(rows):\n    largest = 0\n    for row in rows:\n        largest = max(largest, len(row))\n    return largest\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            null,
+            0
+          ],
+          [
+            null
+          ]
+        ],
+        "expected": [
+          [
+            0
+          ],
+          [
+            null
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            null,
+            2
+          ],
+          []
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": [
+          [],
+          []
+        ]
+      },
+      {
+        "input": [
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "expected": [
+          [],
+          []
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            null,
+            0,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            null,
+            null
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            0,
+            null
+          ],
+          [
+            null,
+            1
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            null
+          ],
+          [
+            null,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            null,
+            null
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "counters-reset",
+    "family": "counters",
+    "prompt": "Input is an ordered list of [instrument name, reading]. Names are ASCII strings, grouped after stripping surrounding whitespace and lowercasing. Work per instrument, returning one output per input in original order. Readings are nonnegative integers. Return null for a first reading, the increase thereafter, or the new reading itself on a decrease.",
+    "files": {
+      "service.py": "def solve(data):\n    last = {}\n    result = []\n    for row in data:\n        k, n = stream(row), row[1]\n        if k not in last:\n            result.append(None)\n        else:\n            result.append(n - last[k] if n >= last[k] else 0)\n        last[k] = n\n    return result\n",
+      "helpers.py": "def stream(row):\n    return row[0].strip().lower()\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            "a",
+            9
+          ],
+          [
+            "a",
+            3
+          ],
+          [
+            "a",
+            6
+          ]
+        ],
+        "expected": [
+          null,
+          3,
+          3
+        ]
+      },
+      {
+        "input": [
+          [
+            " X ",
+            1
+          ],
+          [
+            "x",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          0
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "t",
+            0
+          ]
+        ],
+        "expected": [
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            8
+          ],
+          [
+            "b",
+            1
+          ],
+          [
+            " A",
+            2
+          ],
+          [
+            "b",
+            7
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          2,
+          6
+        ]
+      },
+      {
+        "input": [
+          [
+            "",
+            6
+          ],
+          [
+            " ",
+            0
+          ],
+          [
+            "",
+            4
+          ]
+        ],
+        "expected": [
+          null,
+          0,
+          4
+        ]
+      },
+      {
+        "input": [
+          [
+            "k",
+            3
+          ],
+          [
+            "k",
+            2
+          ],
+          [
+            "k",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          2,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "Y",
+            0
+          ],
+          [
+            " y ",
+            2
+          ],
+          [
+            "z",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          2,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "counters-wrap",
+    "family": "counters",
+    "prompt": "Input is an ordered list of [instrument name, reading]. Names are ASCII strings, grouped after stripping surrounding whitespace and lowercasing. Work per instrument, returning one output per input in original order. Each integer reading is from 0 to 99. Return forward distance on a circular counter of size 100. First readings and repeats have distance zero. Assume no full revolutions.",
+    "files": {
+      "service.py": "def solve(data):\n    last = {}\n    result = []\n    for row in data:\n        k, n = stream(row), row[1]\n        result.append((n - last.get(k, n)) % 99)\n        last[k] = n\n    return result\n",
+      "helpers.py": "def stream(row):\n    return row[0].strip().lower()\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            "x",
+            99
+          ],
+          [
+            "x",
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "k",
+            3
+          ],
+          [
+            "K",
+            9
+          ]
+        ],
+        "expected": [
+          0,
+          6
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "a",
+            0
+          ],
+          [
+            "a",
+            99
+          ]
+        ],
+        "expected": [
+          0,
+          99
+        ]
+      },
+      {
+        "input": [
+          [
+            "x",
+            7
+          ],
+          [
+            "x",
+            7
+          ]
+        ],
+        "expected": [
+          0,
+          0
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            80
+          ],
+          [
+            "b",
+            34
+          ],
+          [
+            " A ",
+            5
+          ],
+          [
+            "B",
+            1
+          ]
+        ],
+        "expected": [
+          0,
+          0,
+          25,
+          67
+        ]
+      },
+      {
+        "input": [
+          [
+            " ",
+            1
+          ],
+          [
+            "",
+            0
+          ]
+        ],
+        "expected": [
+          0,
+          99
+        ]
+      },
+      {
+        "input": [
+          [
+            "X",
+            40
+          ],
+          [
+            "x",
+            30
+          ],
+          [
+            "x",
+            20
+          ]
+        ],
+        "expected": [
+          0,
+          90,
+          90
+        ]
+      }
+    ]
+  },
+  {
+    "id": "counters-restart",
+    "family": "counters",
+    "prompt": "Input is an ordered list of [instrument name, reading]. Names are ASCII strings, grouped after stripping surrounding whitespace and lowercasing. Work per instrument, returning one output per input in original order. Readings are integers or null. Null clears only this instrument's baseline. Return null on missing or first readings after startup or clearing, otherwise the signed change since its previous reading.",
+    "files": {
+      "service.py": "def solve(data):\n    last = {}\n    result = []\n    for row in data:\n        k, n = stream(row), row[1]\n        prev = last.get(k)\n        result.append(None if n is None or prev is None else n - prev)\n        if n is not None:\n            last[k] = n\n    return result\n",
+      "helpers.py": "def stream(row):\n    return row[0].strip().lower()\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            "x",
+            5
+          ],
+          [
+            "x",
+            null
+          ],
+          [
+            "x",
+            7
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            "p",
+            2
+          ],
+          [
+            "P",
+            -4
+          ]
+        ],
+        "expected": [
+          null,
+          -6
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "a",
+            null
+          ],
+          [
+            "a",
+            0
+          ],
+          [
+            "a",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          1
+        ]
+      },
+      {
+        "input": [
+          [
+            "A",
+            4
+          ],
+          [
+            "b",
+            8
+          ],
+          [
+            "a",
+            null
+          ],
+          [
+            "b",
+            4
+          ],
+          [
+            "A",
+            4
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          -4,
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            8
+          ],
+          [
+            " a",
+            null
+          ],
+          [
+            "a",
+            null
+          ],
+          [
+            "A",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            -2
+          ],
+          [
+            "a",
+            -3
+          ]
+        ],
+        "expected": [
+          null,
+          -1
+        ]
+      },
+      {
+        "input": [
+          [
+            "",
+            0
+          ],
+          [
+            "",
+            null
+          ],
+          [
+            "",
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paths-presence",
+    "family": "paths",
+    "prompt": "Input is [document, paths]. A document contains objects, arrays, integers, strings and null. Each path is a list of string object keys or nonnegative integer array indexes. Type mismatch or absent steps mean missing. An empty path reaches the root. Return one string per path in order. Use missing for a failed lookup, null for a present null and value otherwise.",
+    "files": {
+      "service.py": "def solve(data):\n    root, paths = data\n    result = []\n    for path in paths:\n        found, value = lookup(root, path)\n        if not value:\n            result.append(\"missing\")\n        elif value is None:\n            result.append(\"null\")\n        else:\n            result.append(\"value\")\n    return result\n",
+      "helpers.py": "def lookup(root, path):\n    value = root\n    for key in path:\n        if isinstance(value, dict) and isinstance(key, str) and key in value:\n            value = value[key]\n        elif isinstance(value, list) and isinstance(key, int) and 0 <= key < len(value):\n            value = value[key]\n        else:\n            return False, None\n    return True, value\n"
+    },
+    "visible": [
+      {
+        "input": [
+          {
+            "a": null
+          },
+          [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ]
+        ],
+        "expected": [
+          "null",
+          "missing"
+        ]
+      },
+      {
+        "input": [
+          [
+            "z"
+          ],
+          [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          "value",
+          "missing"
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          null,
+          [
+            [],
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          "null",
+          "missing"
+        ]
+      },
+      {
+        "input": [
+          {},
+          [
+            []
+          ]
+        ],
+        "expected": [
+          "value"
+        ]
+      },
+      {
+        "input": [
+          1,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          {
+            "0": [
+              0
+            ]
+          },
+          [
+            [
+              "0",
+              0
+            ],
+            [
+              0
+            ],
+            [
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "expected": [
+          "value",
+          "missing",
+          "missing"
+        ]
+      },
+      {
+        "input": [
+          [
+            "",
+            null
+          ],
+          [
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          "null",
+          "value",
+          "missing"
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            [],
+            []
+          ]
+        ],
+        "expected": [
+          "value",
+          "value"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paths-fallback",
+    "family": "paths",
+    "prompt": "Input is [document, paths]. A document contains objects, arrays, integers, strings and null. Each path is a list of string object keys or nonnegative integer array indexes. Type mismatch or absent steps mean missing. An empty path reaches the root. Return the first non-null value reached in path order, including empty containers, zeros and empty strings. Return null if none qualify.",
+    "files": {
+      "service.py": "def solve(data):\n    root, paths = data\n    for path in reversed(paths):\n        found, value = lookup(root, path)\n        if found and value is not None:\n            return value\n    return None\n",
+      "helpers.py": "def lookup(root, path):\n    value = root\n    for key in path:\n        if isinstance(value, dict) and isinstance(key, str) and key in value:\n            value = value[key]\n        elif isinstance(value, list) and isinstance(key, int) and 0 <= key < len(value):\n            value = value[key]\n        else:\n            return False, None\n    return True, value\n"
+    },
+    "visible": [
+      {
+        "input": [
+          {
+            "a": 0,
+            "b": "next"
+          },
+          [
+            [
+              "a"
+            ],
+            [
+              "b"
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "input": [
+          [
+            null,
+            2
+          ],
+          [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": 2
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          {},
+          []
+        ],
+        "expected": null
+      },
+      {
+        "input": [
+          [
+            "",
+            "x"
+          ],
+          [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": ""
+      },
+      {
+        "input": [
+          {
+            "a": []
+          },
+          [
+            [
+              "b"
+            ],
+            [
+              "a"
+            ],
+            []
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          null,
+          [
+            [],
+            [
+              "x"
+            ]
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "input": [
+          {
+            "0": [
+              "A",
+              "B"
+            ]
+          },
+          [
+            [
+              0
+            ],
+            [
+              "0",
+              1
+            ],
+            [
+              "0",
+              0
+            ]
+          ]
+        ],
+        "expected": "B"
+      },
+      {
+        "input": [
+          [
+            1
+          ],
+          [
+            [],
+            [
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "paths-arrays",
+    "family": "paths",
+    "prompt": "Input is [document, paths]. A document contains objects, arrays, integers, strings and null. Each path is a list of string object keys or nonnegative integer array indexes. Type mismatch or absent steps mean missing. An empty path reaches the root. Select only paths reaching arrays. Concatenate their contents in path order, expanding exactly one level. Keep repeated paths and all elements, including nulls.",
+    "files": {
+      "service.py": "def solve(data):\n    root, paths = data\n    result = []\n    for path in paths:\n        found, value = lookup(root, path)\n        if found and isinstance(value, list):\n            result.append(value)\n    return result\n",
+      "helpers.py": "def lookup(root, path):\n    value = root\n    for key in path:\n        if isinstance(value, dict) and isinstance(key, str) and key in value:\n            value = value[key]\n        elif isinstance(value, list) and isinstance(key, int) and 0 <= key < len(value):\n            value = value[key]\n        else:\n            return False, None\n    return True, value\n"
+    },
+    "visible": [
+      {
+        "input": [
+          {
+            "v": [
+              1,
+              2
+            ]
+          },
+          [
+            [
+              "v"
+            ],
+            [
+              "v"
+            ]
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          1,
+          [
+            []
+          ]
+        ],
+        "expected": []
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          [],
+          [
+            []
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "abc",
+            null
+          ],
+          [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          {
+            "x": [
+              [
+                2
+              ],
+              null
+            ]
+          },
+          [
+            [
+              "x"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2
+          ],
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            1,
+            2
+          ],
+          [
+            [],
+            []
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          1,
+          2
+        ]
+      },
+      {
+        "input": [
+          {
+            "0": [
+              "v"
+            ]
+          },
+          [
+            [
+              0
+            ],
+            [
+              "0"
+            ]
+          ]
+        ],
+        "expected": [
+          "v"
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            [
+              0
+            ],
+            [
+              9
+            ]
+          ]
+        ],
+        "expected": [
+          3,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "runs-pack",
+    "family": "runs",
+    "prompt": "Runs are [string, nonnegative integer count] pairs. Ignore zero counts. Consecutive equal symbols form one block after zero removal. Input is [runs, positive integer limit]. Return pairs in order, splitting each block into as many full limit-sized pairs as possible followed by a nonzero remainder if any.",
+    "files": {
+      "service.py": "def solve(data):\n    runs, limit = data\n    result = []\n    for symbol, count in runs:\n        whole, tail = divmod(count, limit)\n        for i in range(whole):\n            result.append([symbol, limit])\n        if tail:\n            result.append([symbol, tail])\n    return result\n",
+      "helpers.py": "def blocks(runs):\n    merged = []\n    for symbol, count in runs:\n        if count == 0:\n            continue\n        if merged and merged[-1][0] == symbol:\n            merged[-1][1] += count\n        else:\n            merged.append([symbol, count])\n    return merged\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            [
+              "x",
+              1
+            ],
+            [
+              "x",
+              1
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "x",
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "z",
+              4
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "z",
+            2
+          ],
+          [
+            "z",
+            2
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          [],
+          5
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              0
+            ],
+            [
+              "a",
+              4
+            ]
+          ],
+          4
+        ],
+        "expected": [
+          [
+            "a",
+            4
+          ],
+          [
+            "a",
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "",
+              0
+            ],
+            [
+              "",
+              2
+            ]
+          ],
+          1
+        ],
+        "expected": [
+          [
+            "",
+            1
+          ],
+          [
+            "",
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              1
+            ],
+            [
+              "y",
+              1
+            ],
+            [
+              "x",
+              1
+            ]
+          ],
+          2
+        ],
+        "expected": [
+          [
+            "x",
+            1
+          ],
+          [
+            "y",
+            1
+          ],
+          [
+            "x",
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "K",
+              1
+            ],
+            [
+              "K",
+              3
+            ],
+            [
+              "K",
+              1
+            ]
+          ],
+          3
+        ],
+        "expected": [
+          [
+            "K",
+            3
+          ],
+          [
+            "K",
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              0
+            ]
+          ],
+          3
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "runs-locate",
+    "family": "runs",
+    "prompt": "Runs are [string, nonnegative integer count] pairs. Ignore zero counts. Consecutive equal symbols form one block after zero removal. Input is [runs, positions]. For each integer position, return [symbol, offset within merged block] using zero-based expanded positions and offsets. Return null for negatives and past-end positions. Keep query order.",
+    "files": {
+      "service.py": "def solve(data):\n    runs, positions = data\n    result = []\n    for pos in positions:\n        hit = None\n        for symbol, count in blocks(runs):\n            if pos <= count:\n                hit = [symbol, pos]\n                break\n            pos -= count\n        result.append(hit)\n    return result\n",
+      "helpers.py": "def blocks(runs):\n    merged = []\n    for symbol, count in runs:\n        if count == 0:\n            continue\n        if merged and merged[-1][0] == symbol:\n            merged[-1][1] += count\n        else:\n            merged.append([symbol, count])\n    return merged\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              1
+            ]
+          ],
+          [
+            2,
+            0,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            "b",
+            0
+          ],
+          [
+            "a",
+            0
+          ],
+          null
+        ]
+      },
+      {
+        "input": [
+          [],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          null
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          [
+            [
+              "",
+              1
+            ]
+          ],
+          [
+            -1,
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              1
+            ],
+            [
+              "x",
+              3
+            ]
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          [
+            "x",
+            2
+          ],
+          [
+            "x",
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              0
+            ]
+          ],
+          [
+            0
+          ]
+        ],
+        "expected": [
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "y",
+              2
+            ]
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          [
+            "y",
+            1
+          ],
+          [
+            "y",
+            1
+          ],
+          [
+            "y",
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "z",
+              0
+            ],
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              4
+            ]
+          ],
+          [
+            3,
+            7,
+            4
+          ]
+        ],
+        "expected": [
+          [
+            "b",
+            0
+          ],
+          null,
+          [
+            "b",
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [],
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "runs-slice",
+    "family": "runs",
+    "prompt": "Runs are [string, nonnegative integer count] pairs. Ignore zero counts. Consecutive equal symbols form one block after zero removal. Input is [runs, start, stop] with nonnegative indexes. Return merged pairs encoding only expanded positions start inclusive to stop exclusive. Clip at data end, omit zero counts and return [] for reversed bounds.",
+    "files": {
+      "service.py": "def solve(data):\n    runs, start, stop = data\n    offset = 0\n    result = []\n    for symbol, count in blocks(runs):\n        end = offset + count\n        kept = min(stop, end) - start\n        if kept > 0:\n            result.append([symbol, kept])\n        offset = end\n    return result\n",
+      "helpers.py": "def blocks(runs):\n    merged = []\n    for symbol, count in runs:\n        if count == 0:\n            continue\n        if merged and merged[-1][0] == symbol:\n            merged[-1][1] += count\n        else:\n            merged.append([symbol, count])\n    return merged\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            [
+              "a",
+              2
+            ],
+            [
+              "b",
+              3
+            ]
+          ],
+          1,
+          4
+        ],
+        "expected": [
+          [
+            "a",
+            1
+          ],
+          [
+            "b",
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              3
+            ]
+          ],
+          2,
+          2
+        ],
+        "expected": []
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          [],
+          0,
+          3
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "x",
+              2
+            ]
+          ],
+          4,
+          5
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "q",
+              2
+            ],
+            [
+              "q",
+              4
+            ]
+          ],
+          3,
+          9
+        ],
+        "expected": [
+          [
+            "q",
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              4
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "a",
+              3
+            ]
+          ],
+          0,
+          10
+        ],
+        "expected": [
+          [
+            "a",
+            4
+          ],
+          [
+            "b",
+            1
+          ],
+          [
+            "a",
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ]
+          ],
+          2,
+          0
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            [
+              "a",
+              1
+            ],
+            [
+              "b",
+              1
+            ],
+            [
+              "c",
+              1
+            ]
+          ],
+          1,
+          2
+        ],
+        "expected": [
+          [
+            "b",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fold-rebuild",
+    "family": "fold",
+    "prompt": "Input is a list of lines. A nonempty line without leading + starts a record. A leading + adds the remainder, possibly empty, to the current record. A blank line closes it. Ignore detached additions unless specified. Return complete record strings in order. Join the head and all its additions with one space between each piece. Preserve original spaces.",
+    "files": {
+      "service.py": "def solve(data):\n    records = []\n    active = False\n    for line in data:\n        kind, value = classify(line)\n        if kind == \"head\":\n            active = True\n            records.append(value)\n        elif kind == \"break\":\n            active = False\n        elif records:\n            records[-1] += \" \" + value\n    return records\n",
+      "helpers.py": "def classify(line):\n    if line == \"\":\n        return \"break\", \"\"\n    if line.startswith(\"+\"):\n        return \"part\", line[1:]\n    return \"head\", line\n"
+    },
+    "visible": [
+      {
+        "input": [
+          "a",
+          "",
+          "+b"
+        ],
+        "expected": [
+          "a"
+        ]
+      },
+      {
+        "input": [
+          "+a",
+          "b",
+          "+c",
+          "d"
+        ],
+        "expected": [
+          "b c",
+          "d"
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          "x",
+          "+",
+          "++"
+        ],
+        "expected": [
+          "x  +"
+        ]
+      },
+      {
+        "input": [
+          " ",
+          "+ y"
+        ],
+        "expected": [
+          "   y"
+        ]
+      },
+      {
+        "input": [
+          "x",
+          "",
+          "",
+          "+y",
+          "z",
+          "+w"
+        ],
+        "expected": [
+          "x",
+          "z w"
+        ]
+      },
+      {
+        "input": [
+          "+",
+          ""
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          "a",
+          "+b",
+          "",
+          "+c",
+          "a"
+        ],
+        "expected": [
+          "a b",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fold-ranges",
+    "family": "fold",
+    "prompt": "Input is a list of lines. A nonempty line without leading + starts a record. A leading + adds the remainder, possibly empty, to the current record. A blank line closes it. Ignore detached additions unless specified. Return [first, last] inclusive zero-based source line indexes per record, in source order. A closing blank is outside the record.",
+    "files": {
+      "service.py": "def solve(data):\n    result = []\n    start = None\n    for i, line in enumerate(data):\n        kind, value = classify(line)\n        if kind != \"part\":\n            if start is not None:\n                result.append([start, i])\n            start = i if kind == \"head\" else None\n    if start is not None:\n        result.append([start, len(data) - 1])\n    return result\n",
+      "helpers.py": "def classify(line):\n    if line == \"\":\n        return \"break\", \"\"\n    if line.startswith(\"+\"):\n        return \"part\", line[1:]\n    return \"head\", line\n"
+    },
+    "visible": [
+      {
+        "input": [
+          "a",
+          "+b",
+          "c"
+        ],
+        "expected": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          "+a",
+          ""
+        ],
+        "expected": []
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          "x"
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          "",
+          "x",
+          ""
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          "a",
+          "b",
+          "c",
+          ""
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          "+",
+          "x",
+          "+",
+          "+"
+        ],
+        "expected": [
+          [
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "input": [
+          "x",
+          "",
+          "+",
+          "y",
+          "+z",
+          ""
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fold-detached",
+    "family": "fold",
+    "prompt": "Input is a list of lines. A nonempty line without leading + starts a record. A leading + adds the remainder, possibly empty, to the current record. A blank line closes it. Ignore detached additions unless specified. Report detached additions as [zero-based source index, remainder after first +]. A detached addition never starts a record. Keep source order.",
+    "files": {
+      "service.py": "def solve(data):\n    detached = []\n    active = False\n    for i, line in enumerate(data):\n        kind, text = classify(line)\n        if kind == \"head\":\n            active = True\n        elif kind == \"break\":\n            active = False\n        elif not active:\n            detached.append([i, text])\n            active = True\n    return detached\n",
+      "helpers.py": "def classify(line):\n    if line == \"\":\n        return \"break\", \"\"\n    if line.startswith(\"+\"):\n        return \"part\", line[1:]\n    return \"head\", line\n"
+    },
+    "visible": [
+      {
+        "input": [
+          "+x",
+          "+y"
+        ],
+        "expected": [
+          [
+            0,
+            "x"
+          ],
+          [
+            1,
+            "y"
+          ]
+        ]
+      },
+      {
+        "input": [
+          "a",
+          "+b",
+          "",
+          "+c"
+        ],
+        "expected": [
+          [
+            3,
+            "c"
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": []
+      },
+      {
+        "input": [
+          "+",
+          "++"
+        ],
+        "expected": [
+          [
+            0,
+            ""
+          ],
+          [
+            1,
+            "+"
+          ]
+        ]
+      },
+      {
+        "input": [
+          " ",
+          "+x"
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          "",
+          "",
+          "+a",
+          "+b",
+          "z",
+          "+"
+        ],
+        "expected": [
+          [
+            2,
+            "a"
+          ],
+          [
+            3,
+            "b"
+          ]
+        ]
+      },
+      {
+        "input": [
+          "a",
+          "b",
+          "+x"
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          "+1",
+          "h",
+          "",
+          "+2",
+          "+3"
+        ],
+        "expected": [
+          [
+            0,
+            "1"
+          ],
+          [
+            3,
+            "2"
+          ],
+          [
+            4,
+            "3"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "codes-factorize",
+    "family": "codes",
+    "prompt": "Each category is an ASCII string or null. Strip surrounding whitespace and lowercase. Null and normalized empty strings are missing. Input is a list of categories. Return [vocabulary, codes]. Vocabulary contains distinct nonmissing normalized names in first occurrence order. Use zero-based vocabulary indexes and -1 for missing values.",
+    "files": {
+      "service.py": "def solve(data):\n    names = []\n    codes = []\n    for value in data:\n        key = category(value)\n        if key is None:\n            codes.append(-1)\n        else:\n            if not names or key != names[-1]:\n                names.append(key)\n            codes.append(names.index(key))\n    return [names, codes]\n",
+      "helpers.py": "def category(value):\n    if value is None:\n        return None\n    text = value.strip().lower()\n    return text if text else None\n"
+    },
+    "visible": [
+      {
+        "input": [
+          "B",
+          "a",
+          " b "
+        ],
+        "expected": [
+          [
+            "b",
+            "a"
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          " ",
+          null,
+          "X"
+        ],
+        "expected": [
+          [
+            "x"
+          ],
+          [
+            -1,
+            -1,
+            0
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [],
+        "expected": [
+          [],
+          []
+        ]
+      },
+      {
+        "input": [
+          "",
+          " \t"
+        ],
+        "expected": [
+          [],
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          "W",
+          "w",
+          null
+        ],
+        "expected": [
+          [
+            "w"
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          "b",
+          "b 2",
+          "B",
+          "B 2"
+        ],
+        "expected": [
+          [
+            "b",
+            "b 2"
+          ],
+          [
+            0,
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          "1",
+          " 2 ",
+          null,
+          "1"
+        ],
+        "expected": [
+          [
+            "1",
+            "2"
+          ],
+          [
+            0,
+            1,
+            -1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          "y",
+          " x ",
+          "z",
+          "X"
+        ],
+        "expected": [
+          [
+            "y",
+            "x",
+            "z"
+          ],
+          [
+            0,
+            1,
+            2,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "codes-onehot",
+    "family": "codes",
+    "prompt": "Each category is an ASCII string or null. Strip surrounding whitespace and lowercase. Null and normalized empty strings are missing. Input is [column names, values]. Return one integer row per value with one position per supplied column, preserving order. Use 1 for each nonmissing match and 0 elsewhere. Duplicated columns match independently.",
+    "files": {
+      "service.py": "def solve(data):\n    columns, values = data\n    names = [category(c) for c in columns]\n    rows = []\n    for value in values:\n        key = category(value)\n        rows.append([int(c == key) for c in names])\n    return rows\n",
+      "helpers.py": "def category(value):\n    if value is None:\n        return None\n    text = value.strip().lower()\n    return text if text else None\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            "A",
+            null
+          ],
+          [
+            "a",
+            ""
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            "x",
+            "X"
+          ],
+          [
+            "x"
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          [],
+          [
+            "a",
+            null
+          ]
+        ],
+        "expected": [
+          [],
+          []
+        ]
+      },
+      {
+        "input": [
+          [
+            null
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            null,
+            " "
+          ],
+          [
+            null,
+            "z"
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            "A",
+            " b ",
+            "a"
+          ],
+          [
+            " b",
+            "a",
+            "c"
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            " ",
+            "x"
+          ],
+          [
+            " ",
+            " X"
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "input": [
+          [
+            "v"
+          ],
+          [
+            "x",
+            "v"
+          ]
+        ],
+        "expected": [
+          [
+            0
+          ],
+          [
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "codes-decode",
+    "family": "codes",
+    "prompt": "Each category is an ASCII string or null. Strip surrounding whitespace and lowercase. Null and normalized empty strings are missing. Input is [category list, integer codes]. Codes are zero-based positions in the original list before normalization. Return normalized names in code order. Use null for missing names and all invalid positions, including negatives.",
+    "files": {
+      "service.py": "def solve(data):\n    names, codes = data\n    result = []\n    for i in codes:\n        if -len(names) <= i < len(names):\n            result.append(category(names[i]))\n        else:\n            result.append(None)\n    return result\n",
+      "helpers.py": "def category(value):\n    if value is None:\n        return None\n    text = value.strip().lower()\n    return text if text else None\n"
+    },
+    "visible": [
+      {
+        "input": [
+          [
+            "A",
+            " B "
+          ],
+          [
+            -1,
+            1,
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          "b",
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            null
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "expected": [
+          null,
+          null
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          [],
+          [
+            -2,
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            "z"
+          ],
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          [
+            "A"
+          ],
+          [
+            -1,
+            -2,
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          "a"
+        ]
+      },
+      {
+        "input": [
+          [
+            "x",
+            null,
+            " y"
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        "expected": [
+          "y",
+          null,
+          "y"
+        ]
+      },
+      {
+        "input": [
+          [
+            " ",
+            "x"
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "expected": [
+          null,
+          null
+        ]
+      },
+      {
+        "input": [
+          [
+            "a",
+            "B"
+          ],
+          [
+            -2,
+            2,
+            0
+          ]
+        ],
+        "expected": [
+          null,
+          null,
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "raster-latest",
+    "family": "raster",
+    "prompt": "Input is [row count, column count, samples] with nonnegative dimensions. Each sample holds integer [row, column, reading]. Coordinates are zero-based. Ignore out-of-bounds samples. Return a dense list of rows in increasing index order, with columns increasing left to right. Use the last reading at each cell, or null when absent.",
+    "files": {
+      "service.py": "def solve(data):\n    rows, columns, samples = data\n    out = [[None] * columns] * rows\n    for r, c, n in cells(data):\n        out[r][c] = n\n    return out\n",
+      "helpers.py": "def cells(data):\n    rows, columns, samples = data\n    return [[r, c, n] for r, c, n in samples\n            if 0 <= r < rows and 0 <= c < columns]\n"
+    },
+    "visible": [
+      {
+        "input": [
+          2,
+          2,
+          [
+            [
+              1,
+              0,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            null,
+            null
+          ],
+          [
+            4,
+            null
+          ]
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            2
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          0,
+          5,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          2,
+          0,
+          [
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [],
+          []
+        ]
+      },
+      {
+        "input": [
+          1,
+          3,
+          [
+            [
+              -1,
+              2,
+              5
+            ],
+            [
+              0,
+              3,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            7
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          2,
+          3,
+          [
+            [
+              1,
+              2,
+              -1
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            -1
+          ]
+        ]
+      },
+      {
+        "input": [
+          3,
+          1,
+          [
+            [
+              2,
+              0,
+              8
+            ],
+            [
+              2,
+              0,
+              -3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            -3
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "raster-collapse",
+    "family": "raster",
+    "prompt": "Input is [row count, column count, samples] with nonnegative dimensions. Each sample holds integer [row, column, reading]. Coordinates are zero-based. Ignore out-of-bounds samples. Sum readings per cell. Return only nonzero cells as [row, column, total] triples sorted by increasing row then increasing column. Keep negative totals.",
+    "files": {
+      "service.py": "def solve(data):\n    totals = {}\n    for r, c, n in cells(data):\n        key = (r, c)\n        totals[key] = totals.get(key, 0) + n\n    return [[r, c, totals[r, c]] for r, c in totals if totals[r, c] > 0]\n",
+      "helpers.py": "def cells(data):\n    rows, columns, samples = data\n    return [[r, c, n] for r, c, n in samples\n            if 0 <= r < rows and 0 <= c < columns]\n"
+    },
+    "visible": [
+      {
+        "input": [
+          2,
+          2,
+          [
+            [
+              1,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              -3
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            -3
+          ],
+          [
+            1,
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              -2
+            ]
+          ]
+        ],
+        "expected": []
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          1,
+          0,
+          [
+            [
+              0,
+              0,
+              3
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          2,
+          3,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          1,
+          3,
+          [
+            [
+              0,
+              2,
+              4
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            4
+          ]
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              -2
+            ],
+            [
+              -1,
+              0,
+              6
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            0,
+            -3
+          ]
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          2,
+          2,
+          [
+            [
+              1,
+              1,
+              3
+            ],
+            [
+              0,
+              1,
+              7
+            ],
+            [
+              1,
+              1,
+              -4
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            7
+          ],
+          [
+            1,
+            1,
+            -1
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "raster-neighbors",
+    "family": "raster",
+    "prompt": "Input is [row count, column count, samples] with nonnegative dimensions. Each sample holds integer [row, column, reading]. Coordinates are zero-based. Ignore out-of-bounds samples. For each distinct sampled cell count the distinct other sampled cells one step away horizontally or vertically. Zero readings still mark cells. Return [row, column, count] triples in first valid appearance order.",
+    "files": {
+      "service.py": "def solve(data):\n    points = []\n    for r, c, value in cells(data):\n        if (r, c) not in points:\n            points.append((r, c))\n    out = []\n    for r, c in points:\n        count = sum(1 for a, b in points if max(abs(r-a), abs(c-b)) == 1)\n        out.append([r, c, count])\n    return out\n",
+      "helpers.py": "def cells(data):\n    rows, columns, samples = data\n    return [[r, c, n] for r, c, n in samples\n            if 0 <= r < rows and 0 <= c < columns]\n"
+    },
+    "visible": [
+      {
+        "input": [
+          2,
+          2,
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          [
+            [
+              0,
+              1,
+              7
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "hidden": [
+      {
+        "input": [
+          0,
+          0,
+          []
+        ],
+        "expected": []
+      },
+      {
+        "input": [
+          1,
+          1,
+          [
+            [
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          1,
+          3,
+          [
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "input": [
+          2,
+          3,
+          [
+            [
+              -1,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              2
+            ],
+            [
+              0,
+              0,
+              4
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "input": [
+          3,
+          1,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              2
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  }
+]
