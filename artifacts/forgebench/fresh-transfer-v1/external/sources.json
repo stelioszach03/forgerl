@@ -1,0 +1,73 @@
+{
+  "revision": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+  "files": {
+    "LICENSE": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/LICENSE",
+      "sha256": "3bb03003929be645f6557a66fcb9820f527df7ce2b51b491405d233cb191d517"
+    },
+    "python_programs/max_sublist_sum.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/max_sublist_sum.py",
+      "sha256": "aab26d9f3984f177adcff110fe72de97e54c5f85ad476c38e49c949a873d85b5"
+    },
+    "correct_python_programs/max_sublist_sum.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/max_sublist_sum.py",
+      "sha256": "2f2b119d49fbbe641707020b6e7cbb637affeffe9ae3ca653cccd5a3bee8d798"
+    },
+    "python_programs/is_valid_parenthesization.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/is_valid_parenthesization.py",
+      "sha256": "2340cddfce49b055a5a7a70c3341351bf130702512278bafaed5d5b345d0ba60"
+    },
+    "correct_python_programs/is_valid_parenthesization.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/is_valid_parenthesization.py",
+      "sha256": "77d7131ce9cadd9876621835bbf18f8299ee52882a1860593409260e41cbb559"
+    },
+    "python_programs/bucketsort.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/bucketsort.py",
+      "sha256": "1cc4197c2ee524ec8dd3a45c0e943acf31fa429cb8b179195334f51ff939b9fd"
+    },
+    "correct_python_programs/bucketsort.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/bucketsort.py",
+      "sha256": "a83473634c9a9bf43d589e183201ae9d00006b028c2eec403a1e74abe1927ab9"
+    },
+    "python_programs/lis.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/lis.py",
+      "sha256": "fe9e751f62674299be95f5026c30c778ec331eb449caaa9a13f6b2908e44a016"
+    },
+    "correct_python_programs/lis.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/lis.py",
+      "sha256": "f2f14efdb6b419591d565882734ce05c40cdd3b203b45b5727d2838338063a61"
+    },
+    "python_programs/lcs_length.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/lcs_length.py",
+      "sha256": "ab35b03aa24601348e41e39b70514c9837d5d029009862c0b1d9c90e09b9f532"
+    },
+    "correct_python_programs/lcs_length.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/lcs_length.py",
+      "sha256": "c0c66a9a499e75814743654a7a5403dc9d826ebdd0a151859047f66ddfa0fc27"
+    },
+    "python_programs/next_permutation.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/next_permutation.py",
+      "sha256": "14ffc36c80bf3bba8db91b7e0fa6be14a8011130ddeaccf33ed62638eac1b25b"
+    },
+    "correct_python_programs/next_permutation.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/next_permutation.py",
+      "sha256": "93bbb04ed299c44c202ab2eca2aa68318b5ee94fdcb6ce5a3977f24c7ed67957"
+    },
+    "python_programs/next_palindrome.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/next_palindrome.py",
+      "sha256": "e383f403abe2f85fff232871f691b560d5aadd6cccbfbbf205d25099abe734ce"
+    },
+    "correct_python_programs/next_palindrome.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/next_palindrome.py",
+      "sha256": "6b5b1d10c30ff9277d5a8a881cc0daa19a5c0e6bbca42c3e432f87bd634224b6"
+    },
+    "python_programs/to_base.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/python_programs/to_base.py",
+      "sha256": "e6f2d42474e4e641f08d2e6d5c0e8c8bf8a540e79aaaf1ab903031c163193744"
+    },
+    "correct_python_programs/to_base.py": {
+      "url": "https://github.com/jkoppel/QuixBugs/blob/4257f44b0ff1181dedaedee6a447e133219fcebf/correct_python_programs/to_base.py",
+      "sha256": "bebdb1310d6db38977227a0a4c25a8e3861cd67faee92ab66bb7cbd314d92bc0"
+    }
+  }
+}
