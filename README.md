@@ -6,6 +6,10 @@ When should a coding agent keep its first patch, try again or ask a larger model
 
 ## Interactive companion
 
+**[Plan a repair queue](https://stelioszach.com/projects/forgerl/)** · [Run locally](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/research/projects#reproduce)
+
+Set separate limits on total calls and calls to the 14B model. Compare 36 recorded routes and inspect which stage recovered each solution.
+
 [Explore the comparison](https://stelioszach.com/lab/forge/) · [Reproduce the analysis](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/research/lab/paired)
 
 Two call orders solved the same 19 of 24 authored tasks in offline replay. The 30-call route used four more 14B calls than the 44-call route. Compare them under different assumed prices. This analysis uses recorded replies.
