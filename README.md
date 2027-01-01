@@ -4,6 +4,12 @@
 
 When should a coding agent keep its first patch, try again or ask a larger model? ForgeRL records the code, tests and decisions behind each answer.
 
+## Interactive companion
+
+[Explore the comparison](https://stelioszach.com/lab/forge/) · [Reproduce the analysis](https://github.com/stelioszach03/stelioszach-portfolio/tree/main/research/lab/paired)
+
+Two call orders solved the same 19 of 24 authored tasks in offline replay. The 30-call route used four more 14B calls than the 44-call route. Compare them under different assumed prices. This analysis uses recorded replies.
+
 ## December 2026 · Does a second attempt help?
 
 We recorded **192 answers** across three model sizes, 24 newly authored tasks and eight separate public exercises. On the 24 new tasks, 14B improved from 18 to 19 solves with six retries. Always replacing the first answer broke a correct solution for each smaller model. The learned action selector solved 17 tasks and simple escalation solved 19.
